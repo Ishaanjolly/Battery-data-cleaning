@@ -7,9 +7,8 @@ In order to run the scripts ensure that the following:
  - Ensure that the scripts are run in order of their definitions 
  - Ensure that path of the scripts are correctly set 
  
- ==================================================================================================================================================================
  
- The repository contains following files: 
+ ## The repository contains following files: 
  
  `helper.py`: Creates the step_time and in_cycle_time values for each cycle within the time series
  
