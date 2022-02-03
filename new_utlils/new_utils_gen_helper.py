@@ -1,0 +1,1205 @@
+# -*- coding: utf-8 -*-
+"""
+Created on 2 Jan 2022 
+
+@author: Ishaan
+
+"""
+
+# General libraries
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+from collections import defaultdict
+import warnings
+warnings.filterwarnings("ignore")
+import seaborn as sns
+from itertools import chain
+import pickle 
+
+#ts learn libraries
+from tslearn.utils import to_time_series_dataset
+from tslearn.clustering import TimeSeriesKMeans
+from tslearn.preprocessing import TimeSeriesScalerMeanVariance
+from tslearn.metrics import cdist_dtw, cdist_soft_dtw_normalized
+
+# Sklearn libraries 
+from sklearn.decomposition import PCA
+from sklearn.cluster import KMeans 
+from sklearn.metrics.cluster import silhouette_score as sklearn_silhouette
+
+
+# Scipy libraries
+from scipy.spatial.distance import cdist
+from scipy import interpolate
+
+
+
+def plot_interpolated_capacity_temp_wise(x, y, x_NMC, y_NMC, x_NCA, y_NCA, y_LFP, x_LFP, temp = ['15C','25C', '35C']): 
+    
+    ##Come back to this function, something is odd -- It is not working 
+    
+    """
+    The goal of this function is to plot cells od different temperatures together
+    
+    Args: 
+    
+    
+
+    """
+    x_NMC_temp = { }
+    y_NMC_temp = { }
+    x_NCA_temp = { }
+    y_NCA_temp = { }
+    x_LFP_temp = { }
+    y_LFP_temp = { }
+    
+    
+    # Group cells of the same temperature together 
+    if '25C' in temp: 
+        for cell in y.keys() : 
+            if cell.startswith('./Data/NMC_25C'): 
+                try: 
+                    # select the values above 0.8 only. This ensures that the cells have reached alteast 80% capacity 
+                    y_NMC_temp[cell]= y_NMC[cell][y_NMC[cell]>0.8]
+                    x_NMC_temp[cell] = x_NMC[cell][y_NMC[cell]>0.8]
+                    plt.plot(x_NMC_temp[cell].flat, y_NMC_temp[cell].flat, color = 'blue')
+                except KeyError: 
+                    continue
+            if cell.startswith('./Data/LFP_25C'):
+                try: 
+                    y_LFP_temp[cell]= y_LFP[cell][y_LFP[cell]>0.8]
+                    x_LFP_temp[cell] = x_LFP[cell][y_LFP[cell]>0.8]
+                    plt.plot(x_LFP_temp[cell].flat, y_LFP_temp[cell].flat, color = 'red' )
+                except KeyError: 
+                    continue
+            if cell.startswith('./Data/NCA_25C'):
+                try: 
+                    y_NCA_temp[cell]= y_NCA[cell][y_NCA[cell]>0.8]
+                    x_NCA_temp[cell] = x_NCA[cell][y_NCA[cell]>0.8]
+                    plt.plot(x_NCA_temp[cell].flat, y_NCA_temp[cell].flat, color = 'black')
+                except KeyError: 
+                    continue 
+            #sns.scatterplot(x[cell].flat, y[cell].flat, marker = 's')
+            plt.xlabel("Cycles")
+            plt.ylabel("Initial Capacity (%)")
+        plt.show()
+    
+    if '35C' in temp: 
+
+        for cell in y.keys() : 
+            if cell.startswith('./Data/NMC_35C'): 
+                try: 
+                    y_NMC_temp[cell]= y_NMC[cell][y_NMC[cell]>0.8]
+                    x_NMC_temp[cell] = x_NMC[cell][y_NMC[cell]>0.8]
+
+                    plt.plot(x_NMC_temp[cell].flat, y_NMC_temp[cell].flat, color = 'blue')
+                except KeyError: 
+                    continue 
+            if cell.startswith('./Data/LFP_35C'):
+                try: 
+                    y_LFP_temp[cell]= y_LFP[cell][y_LFP[cell]>0.8]
+                    x_LFP_temp[cell] = x_LFP[cell][y_LFP[cell]>0.8]
+                    plt.plot(x_LFP_temp[cell].flat, y_LFP_temp[cell].flat, color = 'red')
+                except KeyError: 
+                    continue        
+            if cell.startswith('./Data/NCA_35C'):
+                try: 
+                    y_NCA_temp[cell]= y_NCA[cell][y_NCA[cell]>0.8]
+                    x_NCA_temp[cell] = x_NCA[cell][y_NCA[cell]>0.8]
+                    plt.plot(x_NCA_temp[cell].flat, y_NCA_temp[cell].flat, color = 'black')
+                except KeyError: 
+                    continue     
+            
+            plt.xlabel("Cycles")
+            plt.ylabel("Initial Capacity (%)")
+        plt.show()
+    
+    if '15C' in temp: 
+
+        for cell in y.keys() : 
+            if cell.startswith('./Data/NMC_15C'): 
+                try: 
+                    y_NMC_temp[cell]= y_NMC[cell][y_NMC[cell]>0.8]
+                    x_NMC_temp[cell] = x_NMC[cell][y_NMC[cell]>0.8]
+                    plt.plot(x_NMC_temp[cell].flat, y_NMC_temp[cell].flat, color = 'blue', label = 'NMC')
+                except KeyError: 
+                    continue
+            if cell.startswith('./Data/LFP_15C'):
+                try: 
+                    y_LFP_temp[cell]= y_LFP[cell][y_LFP[cell]>0.8]
+                    x_LFP_temp[cell] = x_LFP[cell][y_LFP[cell]>0.8]
+                    plt.plot(x_LFP_temp[cell].flat, y_LFP_temp[cell].flat, color = 'red', label = 'LFP')
+                except KeyError: 
+                    continue
+                
+            if cell.startswith('./Data/NCA_15C'):
+                try: 
+                    y_NCA_temp[cell]= y_NCA[cell][y_NCA[cell]>0.8]
+                    x_NCA_temp[cell] = x_NCA[cell][y_NCA[cell]>0.8]
+                    plt.plot(x_NCA_temp[cell].flat, y_NCA_temp[cell].flat,color = 'black', label = 'NCA')
+                except KeyError: 
+                    continue
+
+            plt.xlabel("Cycles")
+            plt.ylabel("Initial Capacity (%)")
+        plt.show()
+            
+    return None
+
+
+def EOL_evaluation(xnew, ynew): 
+
+    """ 
+    We evaluate each cell to identify which of them reach the end of life
+
+    Args: 
+    xnew (dict): interpolated cycles
+    ynew (dict): interpolated capacities 
+    cells (list): list of cells 
+
+    Output: 
+    y_NCA (dict): interpolated cycles for batteries of NCA chemistry 
+    x_NCA (dict): interpolated capacity per nominal capacity of NCA chemistry 
+    y_LFP (dict): interpolated cycles for batteries of LFP chemistry 
+    x_LFP (dict): interpolated capacity per nominal capacity of LFP chemistry 
+    y_NMC (dict): interpolated cycles for batteries of NMC chemistry 
+    x_NMC (dict): interpolated capacity per nominal capacity of NMC chemistry 
+
+    EOL_NCA (dict): End of life for NCA chemistry  
+    EOL_LFP (dict): End of life for LFP chemistry 
+    EOL_NMC (dict): End of life for NMC chemistry 
+    """
+
+    test_NMC_interpolated = {}
+    test_LFP_interpolated = {}
+    test_NCA_interpolated = {}
+    EOL_NCA = {} 
+    EOL_LFP= {}
+    EOL_NMC = {}
+    y_NCA = {}
+    y_NMC = {} 
+    y_LFP = {}
+    x_NCA = {}
+    x_NMC = {}
+    x_LFP = {}
+
+    for cell in ynew.keys(): 
+
+        if len(ynew[cell]) > 1: # Ensure that the there is alteast one test cycle enough to interpolate
+
+            if cell.startswith('./Data/NCA'):
+                test_NCA_interpolated[cell] = []
+                test_NCA_interpolated[cell].append([xnew[cell], ynew[cell]])
+                y_NCA[cell] = np.array(test_NCA_interpolated[cell])[:,1]/3.2 ## Dividing by the nominal capacitiy for NCA, which is 3.2
+                x_NCA[cell]= np.array(test_NCA_interpolated[cell])[:,0]
+                for val in y_NCA[cell].flat: # Array flattening is done to compare each element within an array 
+                    if val <= 0.8: # consider values below 
+                        for cycle in x_NCA[cell].flat: 
+                            EOL_NCA[cell] = cycle
+             
+
+            elif cell.startswith('./Data/LFP'):  
+                test_LFP_interpolated[cell] = []
+                test_LFP_interpolated[cell].append([xnew[cell], ynew[cell]])
+                y_LFP[cell] = np.array(test_LFP_interpolated[cell])[:,1]/1.1  ## Dividing by the nominal capacitiy for LFP, which is 1.1 
+                x_LFP[cell] = np.array(test_LFP_interpolated[cell])[:,0]
+                for val in y_LFP[cell].flat: 
+                    if val <= 0.8:
+                        for cycle in x_LFP[cell].flat: 
+                            EOL_LFP[cell] = cycle
+            
+
+            elif cell.startswith('./Data/NMC'): 
+                test_NMC_interpolated[cell] = []
+                test_NMC_interpolated[cell].append([xnew[cell], ynew[cell]])
+                y_NMC[cell] = np.array(test_NMC_interpolated[cell])[:,1]/3  # Dividing by the nominal capacity for NMC, which is 3
+                x_NMC[cell] = np.array(test_NMC_interpolated[cell])[:,0]
+                for val in y_NMC[cell].flat: 
+                    if val <=0.8: 
+                        for cycle in x_NMC[cell].flat: 
+                            EOL_NMC[cell] = cycle
+    Total_len = len(y_NCA.keys()) + len(y_NMC.keys()) + len(y_LFP.keys())   
+    print(f"{Total_len}/86 cells have been interpolated")
+    return y_NCA, x_NCA, y_LFP, x_LFP, y_NMC, x_NMC, EOL_NCA, EOL_LFP, EOL_NMC
+  
+
+def capacity_interpolation(capacity_list, cells, labels,label_val = 1, verbose = False):
+
+    """ 
+    Capacity interpolation is done for clusters that are identified to be test cycles [deviants from the normal cycles]
+    The interpolation method is fixed to be "linear" although other methods could be used 
+
+    Args: 
+    capacity_list: Unfiltered capacity list in which no prevous interpolation is performed 
+    labels: cluster labels obtained
+    label_val: cluster label values identified to be test cycles
+
+    Output: 
+    test_capacity_interpolated (list): interpolated list
+    xnew (dict): interpolated cycles 
+    ynew (dict): interpolated cycle values 
+
+    """ 
+
+    x = {}
+    y = {}
+    x_top = {}
+    y_top ={}
+    f = {}
+    xnew = {}
+    ynew = {}
+    y_max = {}
+    idx_max = {}
+    y_temp = {}
+    test_capacity_interpolated = {}
+    for cell in cells:
+        test_capacity_interpolated[cell] = []
+        x[cell] = np.array(capacity_list[cell])[:,0].flatten()[np.where(labels[cell] == label_val)] # Cycle 
+        y[cell] = np.array(capacity_list[cell])[:,1].flatten()[np.where(labels[cell] == label_val)] # Capacity 
+        
+        #idx_max[cell] = np.argmax(y[cell])
+        # Take the minimum capacity
+        #y_max[cell] = y[cell][idx_max[cell]]
+        #y_max[cell] = np.minimum.accumulate(y[cell])
+        y[cell] = np.minimum.accumulate(y[cell])
+        
+        x_top[cell] = []
+        y_top[cell]= []
+
+        for i in range(1, len(y[cell])-1):
+            if y[cell][i-1] > y[cell][i]:
+                y_top[cell].append(y[cell][i])
+                x_top[cell].append(x[cell][i])
+            
+
+        if len(y_top[cell]) > 1: 
+                print(f"{cell} has appropriate length to proceed to interpolation")
+                f[cell]= interpolate.interp1d(x_top[cell], y_top[cell], kind = 'linear', bounds_error=False) # Other interpolation could be used but most general is linear 
+                # Fix the x values between the first and the last 
+                xnew[cell] = np.arange(x[cell][0],x[cell][-1])
+                ynew[cell] = f[cell](xnew[cell])
+
+                plt.plot(x_top[cell], y_top[cell], 'o', xnew[cell], ynew[cell], '-')
+                plt.title(cell)
+                plt.xlabel('Cycle')
+                plt.ylabel('Max Capacity (Ah)/ Cycle')
+                plt.show()
+
+                test_capacity_interpolated[cell].append([xnew[cell], ynew[cell]])
+                
+                if verbose: 
+                    print(test_capacity_interpolated[cell])
+
+    return test_capacity_interpolated, xnew, ynew, x, y
+
+def plot_test_capacities(capacity_list, capacity_dict,cells, labels, label_val = 1, type = ['all', 'indv']): 
+    """
+    Args: 
+    capacity_list(list/array): capacity list of cycles per capacity value // this is the unfiltered capacity list 
+    capacity_dict(dict): capacity dictionary containing maximum value of capacity per cycle 
+    cells(list): list of cells being considered
+    labels: cluster labels obtained 
+    label_val: value of cluster identified to be the test cycle
+    type: 'all': individual plots are plotted for each cell, 'indv' plots are plotted for each cell 
+
+    Output: 
+    plot of capacity, indicating the test cycles marked by 'x' 
+    
+    """
+    x = {}
+    y = {}
+    if 'indv' in type: 
+        for cell in cells: 
+
+            # Select x values for fixed cluster labels
+            x[cell] = np.array(capacity_list[cell])[:,0].flatten()[np.where(labels[cell] == label_val)] # Cycle 
+            y[cell] = np.array(capacity_list[cell])[:,1].flatten()[np.where(labels[cell] == label_val)] # Capacity value     
+
+            sns.scatterplot(np.array(x[cell]),np.array(y[cell]), marker = 'x')
+            
+            plt.plot(capacity_dict[cell]) 
+            plt.title(cell)
+            plt.show()
+    
+    if 'all' in type: 
+        for cell in cells: 
+
+            x[cell] = np.array(capacity_list[cell])[:,0].flatten()[np.where(labels[cell] == label_val)] # Cycle 
+            y[cell] = np.array(capacity_list[cell])[:,1].flatten()[np.where(labels[cell] == label_val)] # Capacity value     
+
+            sns.scatterplot(np.array(x[cell]),np.array(y[cell]), marker = 'x')
+
+            plt.plot(capacity_dict[cell]) 
+            plt.title(cell)
+        plt.show()
+
+
+def plot_test_capacities_filtered(capacity_dict,cells, capacity_array, type = ['all', 'indv']):
+
+    """
+    In this function we plot the filtered capacities (under assumption that every third cycle is test cycle)
+    capacity_dict (dict): 
+    capacity_array (list): 
+    type (binary): all: all plots on the same axis, indv: plots on different axis 
+    
+    """
+
+    if 'all' in type: 
+        plt.figure(figsize=(8,16))
+        for cell in cells:  
+            if np.array(capacity_array[cell]).size > 0: 
+                plt.scatter(np.array(capacity_array[cell])[:, 0], np.array(capacity_array[cell])[:, 1], marker='x')
+                plt.title(cell)
+                plt.xlabel('Cycle')
+                plt.ylabel('Max Capacity (Ah)/ Cycle')
+                plt.plot(capacity_dict[cell])             
+        plt.show()
+
+    if 'indv' in type: 
+        for cell in cells:  
+            if np.array(capacity_array[cell]).size > 0: 
+                plt.scatter(np.array(capacity_array[cell])[:, 0], np.array(capacity_array[cell])[:, 1], marker='x')
+                plt.title(cell)
+                plt.xlabel('Cycle')
+                plt.ylabel('Max Capacity (Ah)/ Cycle')
+                plt.plot(capacity_dict[cell])             
+            plt.show()
+
+
+def difference_capacities(capacity_dict, cells = None, all_ = ['Y', 'N']): 
+
+    """
+    To approximate the error in the observations for capacities per cycle, we find the mean and variance in the observersation 
+    Args: 
+
+    capacity_dict: 
+    cells: 
+
+    """
+    if 'Y' in all_:
+        mean = {}
+        var = {}
+        for cell in cells: 
+            mean[cell] = np.mean(capacity_dict[cell])
+            var[cell] = np.var(capacity_dict[cell])
+            print(f"{cell} has {mean[cell]} and {var[cell]} for capacity" )
+    
+    if 'N' in all_: 
+        mean = {}
+        var = {}
+        for cell in capacity_dict.keys(): 
+            mean[cell] = np.mean(capacity_dict[cell])
+            var[cell] = np.var(capacity_dict[cell])
+            print(f"{cell} has {mean[cell]} and {var[cell]} for capacity")
+
+def test_capacity_no_filter(capacity_dict, cells, all_ = ['Y', 'N']): 
+    """
+    Convert a dictionary to a list with cycles and capacity values
+
+    Args: 
+    capacity_dict (dict): capacity dict 
+    cells (list): selected cells for which we want to do interpolation 
+    all_ (binary): Y: if selected cell is required to be used, 'N' otherwise
+
+    Output: 
+    test_capacity (list): list of cycle, capacity per cell // this is the unfiltered list
+    """
+    test_capacity = {}
+
+    if 'Y' in all_: 
+
+        for cell in cells: 
+            test_capacity[cell] = []
+            for i in range(len(capacity_dict[cell])): 
+                test_capacity[cell].append([i, capacity_dict[cell][i]])
+
+
+    if 'N' in all_: 
+        for cell in capacity_dict.keys(): 
+            test_capacity[cell] = []
+            for i in range(len(capacity_dict[cell])): 
+                test_capacity[cell].append([i, capacity_dict[cell][i]])
+
+    return test_capacity
+
+
+def test_capacity_filtering(capacity_dict, cells, all_ = ['Y', 'N']): 
+
+    """
+    In this function we filter the test cycles from normal cycles assuming that every third cycle is a test cycle
+
+    Args: 
+    capacity_dict (dict): capacity dict 
+    cells (list): selected cells for which we want to do interpolation 
+    all_: Y: if selected cell is required to be used, 'N' otherwise
+
+    Output: 
+    test_capacity (list): list of cycle, capacity per cell 
+    test_cycles (list): list of test cycles identified
+    
+    """
+
+    test_cycles = {}
+    test_capacity = {}
+
+    if 'Y' in all_: 
+
+        for cell in cells: 
+            test_cycles[cell] = len(capacity_dict[cell])*[0]
+            test_capacity[cell] = []
+            for i in range(len(capacity_dict[cell])): 
+                if i in range(0,4):
+                    if capacity_dict[cell][i] > capacity_dict[cell][i+4] + 0.2 and capacity_dict[cell][i] > capacity_dict[cell][i+1]:
+                        try: 
+                            test_cycles[cell][i] = 1
+                            test_capacity[cell].append([i, capacity_dict[cell][i]])
+                        except KeyError: 
+                            print("Something is wrong come back here")
+
+                
+        
+                if i  in range(4,len(capacity_dict[cell])-1):
+                    if capacity_dict[cell][i] > capacity_dict[cell][i-4] + 0.2 and capacity_dict[cell][i] > capacity_dict[cell][i+1]:
+                        try: 
+                            test_cycles[cell][i] = 1
+                            test_capacity[cell].append([i, capacity_dict[cell][i]])
+                        except KeyError: 
+                            print("Something is wrong come back here")
+
+    if 'N' in all_: 
+
+        for cell in capacity_dict.keys(): 
+            test_cycles[cell] = len(capacity_dict[cell])*[0]
+            test_capacity[cell] = []
+            for i in range(len(capacity_dict[cell])): 
+                if i in range(0,4):
+                    if capacity_dict[cell][i] > capacity_dict[cell][i+4] + 0.2 and capacity_dict[cell][i] > capacity_dict[cell][i+1]:
+                        try: 
+                            test_cycles[cell][i] = 1
+                            test_capacity[cell].append([i, capacity_dict[cell][i]])
+                        except KeyError: 
+                            print("Something is wrong come back here")
+    
+
+        
+                if i  in range(4,len(capacity_dict[cell])-1):
+                    if capacity_dict[cell][i] > capacity_dict[cell][i-4] + 0.2 and capacity_dict[cell][i] > capacity_dict[cell][i+1]:
+                        try: 
+                            test_cycles[cell][i] = 1
+                            test_capacity[cell].append([i, capacity_dict[cell][i]])
+                        except KeyError: 
+                            print("Something is wrong come back here")
+
+    return test_capacity, test_cycles
+
+
+
+def generate_capacity_values(data_dict, cells, all_ = ['Y', 'N']): 
+
+    """
+    Args: 
+    data_dict (dict): Interpolated data dictionary 
+    cells (list): selected cells for which we want the maximum capacity values per cycle 
+    all_: Y: if selected cells are to be considered, and N otherwise
+
+    Output 
+    temp_c (list): 
+    
+    """
+    temp_c = defaultdict(list)
+    if 'Y' in all_:  
+        for cell in cells: 
+            for cycle, cycle_value in data_dict[cell].items():
+                temp_c[cell].append(max(cycle_value['Capacity (Ah)']))
+                print(f'{cell} processed till now')
+
+ 
+    if 'N' in all_: 
+        for cell, cell_value in data_dict.items: 
+             for cycle, cycle_value in cell_value.items():
+                temp_c[cell].append(max(cycle_value['Capacity (Ah)']))
+                print(f'{cell} processed till now')
+
+    return temp_c
+
+
+
+def silhouette_score(X, labels,cells, metric=None):
+
+    """
+    This is taking hell lot of processing time // come back to this 
+    This function is the reprocessed version of https://github.com/tslearn-team/tslearn/blob/42a56cc/tslearn/clustering/utils.py#L66-L197 only made because I could not call it from the utils
+
+    Args: 
+    X: Array of pairwise distances between time series or a time series dataset with shape (x,y,1)
+    labels: Predicted labels for each time series with shape (x,y,1)
+    cells: list of cells 
+
+    Output: 
+    
+    Mean Silhouette Coefficient for all samples
+
+    """
+    sklearn_X = {}
+    sil_score = {}
+    for cell in cells : 
+
+        if metric == "dtw" or metric is None:
+            sklearn_X[cell] = cdist_dtw(X[cell])
+        elif metric == "softdtw":
+            sklearn_X[cell] = cdist_soft_dtw_normalized(X[cell])
+
+        sil_score[cell] =  sklearn_silhouette(sklearn_X[cell],labels = labels[cell])
+
+        print(f"{cell}'s silhouette score is {sil_score[cell]}")
+
+
+
+def identify_test_cycles(labels, cells): 
+    """
+    With this function we identify the normal/bogus cycles, which we consider to be anamolies affecting our prediction
+    
+    Args:
+    labels: These are the predicted values that we get from  
+    cells: cells that we are choosing to analyse 
+
+    """
+    location_test_cycle = {}
+    
+    for cell in cells: 
+        # Test cycles
+        location_test_cycle[cell] = np.where(labels[cell] == 1)
+        # Incrementing every element by a number to get cycle values 
+        location_test_cycle[cell]= [i+1 for i in location_test_cycle[cell]] 
+        
+        print(f'The location of test cycles are for {cell} are {location_test_cycle[cell]}')
+    
+        #intersection_cell = set.intersection(*[set(x) for x in location_test_cycle[cell]])
+
+    #print(f"Common test cycles for the cells are {sorted(intersection_cell)}")
+
+
+def merge_dictionaries(*args):
+    return dict(chain.from_iterable(d.items() for d in args))
+
+
+def time_series_cluster(interpld_data, cells, threshold_val = 900, split = None, cluster_val = 2, store = -1): 
+
+    """
+    The goal of this function is to combine processes involved in clustering the time series from interpolation to getting the labels. 
+    By default we are only clustering current values, if any other is required please make changes here. 
+    
+    Args: 
+    interpld_data (dict): Interpolated data with time series frequency adjusted 
+    cells (list): List of cells 
+    thershold_val: This value removes the abnormal cycles which were extensively recorded however don't have any accurate data// Default is 900.
+    splitting_coef_val: This is the test-train splitting ration 
+    cluster_val: Number of cluster for time series
+    store(bool): None: it will not store the predicted labels 
+
+    """
+
+    # Step 1: clean the interpolated data // find a way to change the variable here for easier use later
+    interpld_data_cleaned = remove_outliers(interpld_data, cells, thershold = threshold_val, vars_ = ['I'] )
+
+    # Step 2: Transform the data into (cycles, cycle length, 1) format
+    print("By default we are clustering only current values")
+    data_current, none, none, none = transform_extend_data(interpld_data_cleaned, cells, vars_ = ['I'], all_ = ['Y'])
+
+    print(f"Zero padding done, here are keys: {data_current.keys()}")
+
+    # Step 3: Scale the time series data 
+    train_x_scaled = time_series_scaler(data_current, cells, all_ = ['Y'])
+
+    if split ==  None: 
+        # Step 4: Cluster the time series
+        y_pred = time_series_kmeans(train_x_scaled, cells, all_ = ['Y'], cluster_value = cluster_val, job_val =None)
+        # My machine is not very compatible with parallelisation - this should be attempted on Windows machine's as it might increase the performance
+        if store  == -1: 
+            return y_pred
+        
+        elif store == 1: 
+    
+            with open('labels.pkl', 'wb') as file:
+                pickle.dump(y_pred, file) 
+
+                print("Storing of predictions done")
+
+    elif split == 'True': 
+        # Split the data into train_x and train_y sets for quicker time series clustering. Default value is set to 0.6 //
+        print("Default value for splitting is set to 0.6")
+        train_x, train_y = test_train_split(train_x_scaled, cells, splitting_coef = 0.6)
+        
+        y_pred_1 = time_series_kmeans(train_x, cells, all_ = ['Y'], cluster_value = 2, job_val =None)
+
+        y_pred_2 = time_series_kmeans(train_y, cells, all_ = ['Y'], cluster_value = 2, job_val =None)
+        # Merge predicted values 
+        y_pred = {key:np.hstack([y_pred_1[key],y_pred_2[key]]) for key in y_pred_1.keys()}
+
+        if store  == -1: 
+            return y_pred 
+        
+        elif store == 1: 
+
+             with open('labels', 'wb') as file:
+                pickle.dump(y_pred_1, file) 
+
+                print("Storing of predictions done")
+
+
+def time_series_scaler(data_dict, cells, all_ = ['Y', 'N']): 
+    
+    """
+    This function is used to scale the time series
+
+    Args: 
+    data_dict: dictionary with array of shape: (cycles, length of cycles, 1)
+    cells: cells that you want to be considered
+    all_: Y: selected cells will be considered, N: all cells will be considered
+
+    """
+    data_scaled = {}
+
+    if 'Y' in all_: 
+        for cell in cells: 
+            
+            if np.array(data_dict[cell]).size > 1:
+                data_scaled[cell] = TimeSeriesScalerMeanVariance().fit_transform(data_dict[cell])
+                print(f"{cell} has been scaled")
+    
+    if 'N' in all_: 
+        for cell in data_dict.keys(): 
+            if np.array(data_dict[cell]).size > 1:
+                data_scaled[cell] = TimeSeriesScalerMeanVariance().fit_transform(data_dict[cell])
+                print(f"{cell} has been scaled")
+    
+    return data_scaled
+
+def time_series_kmeans(data_dict, cells, all_ = ['Y', 'N'], cluster_value = 2, job_val =2): 
+
+    """
+    Args: 
+    data_dict: dictionary with array of shape (x,y,1)
+    cells: cells that you want to be considered
+    all_: Y: selected cells will be considered, N: all cells will be considered
+    
+    Output: 
+    y_pred: labels of the clusters 
+
+    """
+    print("By default we are using dtw. If a change to soft dtw is required, please do in the function")
+    km = {}
+    y_pred = {}
+    
+    if 'Y' in all_: 
+        for cell in cells: 
+            print(f"{cell}'s clustering begins")
+            km[cell] = TimeSeriesKMeans(n_clusters = cluster_value, verbose = True, metric = 'dtw', n_jobs = job_val)
+            y_pred[cell] = km[cell].fit_predict(data_dict[cell])
+            print(f"{cell} has been clustered")
+
+    if 'N' in all_: 
+        for cell in data_dict.keys(): 
+            print(f"{cell}'s clustering begins")
+            km[cell] = TimeSeriesKMeans(n_clusters = cluster_value, verbose = True, metric = 'dtw', n_jobs = job_val)
+            y_pred[cell] = km[cell].fit_predict(data_dict[cell])
+            print(f"{cell} has been clustered")
+
+
+    return y_pred
+
+
+def test_train_split(data, cells, splitting_coef = 0.6): 
+    """
+    Args: 
+    
+    data: 1D array containing per cycle data for each cell 
+    cells: list of cells to perform the time series clustering 
+    splitting_coef: splitting ration into train and test sets 
+
+    Output: 
+
+    train_x, test_x: spilt data according to splitting coef
+
+    """
+
+    train_x = {}
+    train_y = {}
+    X = {}
+    for cell in cells: 
+        X[cell] = int(splitting_coef*(len(data[cell])))
+        train_x[cell], train_y[cell] = data[cell][:X[cell]], data[cell][X[cell]:]
+
+    return train_x, train_y
+
+
+def nan_counter(data, cells): 
+
+    """
+    This function gives us the nan values present in a data dictionary in each array 
+
+    """
+
+    list_of_series = data.copy()
+
+    nan_polluted = {}
+    for cell in cells: 
+        nan_polluted[cell] = 0
+        for series in list_of_series[cell]:
+            if np.isnan(series).sum()> 0:
+                nan_polluted[cell]+=1
+        print(nan_polluted[cell])
+
+
+def array_length(data_dict, cells):
+    """
+    This function should tell us if length of each array in a data dictionary is same
+
+    Args: 
+    data_dict(dict): cell data dictionary // This is compatible with interpolated_data dictionary 
+    cells(list): selected cells for which we want to find length
+
+    """
+    series_lengths = {}
+    for cell in cells: 
+        series_lengths[cell] = {len(series) for series in data_dict[cell]}
+        print(f"{cell} has series lengths {series_lengths[cell]}")
+
+
+def remove_outliers(data_dict, cells, thershold = 900 , vars_ = ['I', 'V', 'Q', 'C']): 
+    """
+    Args: 
+    data_dict (dict): interpolated data dictionary with Current, Voltage, Capacity and Charge values // if more values 
+    cells(list): cells to be considered for the outlier removal 
+    thershold: 
+    vars_: 
+
+    Output: 
+    cleaned data dictionary without outliers 
+
+    """
+    for cell in cells: 
+        for cycle, cycle_value in data_dict[cell].copy().items(): 
+            if 'I' in vars_: 
+                length = len(cycle_value['Current (A)'])
+                if length > thershold: 
+                    print(f"This {cell} with cycle {cycle} has length {length}")
+                    del data_dict[cell][cycle]
+            if 'V' in vars_: 
+                length = len(cycle_value['Voltage (V) '])
+                if length > thershold: 
+                    print(f"This {cell} with cycle{cycle} has length {length}")
+                    del data_dict[cell][cycle]
+            if 'Q' in vars_: 
+                length = len(cycle_value['Charge (C)'])
+                if length > thershold: 
+                    print(f"This {cell} with  cycle {cycle} has length {length}")
+                    del data_dict[cell][cycle]
+            if 'C' in vars_: 
+                length = len(cycle_value['Capacity (Ah)'])
+                if length > thershold: 
+                    print(f"This {cell} with {cycle} has length {length}")
+                    del data_dict[cell][cycle]
+
+    return data_dict
+
+
+def transform_data(data_dict, cells = None, vars_ = ['I', 'V' , 'Q', 'C'], all_ = ['Y','N']): 
+
+    """
+    Args: 
+
+    data_dict: Interpolated dictionary of all the cells
+    cells: list of cells to consider for analysis at a time
+    vars_: I: Current, V: Voltage, Q: Charge, C: Capacity [User should specify according to needs]
+    all_: 'Y' select cells will be processed else 'N' all cells will be processed
+
+    Output: 
+    Non extended data with shape: (x,y, 1)
+    data_current:  dict for current 
+    data_voltage: dict for voltage 
+    data_charge: dict for charge
+    data_capacity: dict for capacity 
+
+    """
+    print("function has started executing")
+    
+    temp_list_current = defaultdict(list)
+    temp_list_voltage = defaultdict(list)
+    temp_list_charge = defaultdict(list)
+    temp_list_capacity = defaultdict(list)
+
+    data_current = dict()
+    data_voltage = dict()
+    data_charge = dict()
+    data_capacity = dict()
+
+    if 'Y' in all_: 
+
+        for cell in cells: 
+            for cycle in data_dict[cell].keys():
+
+                if 'I' in vars_: 
+                    temp_list_current[cell].append(data_dict[cell][cycle]['Current (A)'])
+                    data_current[cell] = np.nan_to_num(temp_list_current[cell])
+                    print(f'{cell} and {cycle} processed till now')
+
+                if 'V' in vars_: 
+                    temp_list_voltage[cell].append(data_dict[cell][cycle]['Voltage (V) '])
+                    data_voltage[cell] = np.nan_to_num(temp_list_voltage[cell])
+                    print(f'{cell} and {cycle} processed till now')
+
+                if 'Q' in vars_: 
+                    temp_list_charge[cell].append(data_dict[cell][cycle]['Charge (C)'])
+                    data_charge[cell] = np.nan_to_num(temp_list_charge[cell])
+                    print(f'{cell} and {cycle} processed till now')
+                
+                if 'C' in vars_: 
+                    temp_list_capacity[cell].append(data_dict[cell][cycle]['Capacity (Ah)'])
+                    data_capacity[cell] = np.nan_to_num(temp_list_capacity[cell])
+                    print(f'{cell} and {cycle} processed till now')
+
+    if 'N' in all_: 
+
+        for cell, cell_value in data_dict.items(): 
+            for cycle, cycle_value in cell_value.items(): 
+
+                if 'I' in vars_: 
+                    temp_list_current[cell].append(data_dict[cell][cycle]['Current (A)'])
+                    data_current[cell] = np.nan_to_num(temp_list_current[cell])
+                    print(f'{cell} and {cycle} processed till now')
+
+                if 'V' in vars_: 
+                    temp_list_voltage[cell].append(data_dict[cell][cycle]['Voltage (V) '])
+                    data_voltage[cell] = np.nan_to_num(temp_list_voltage[cell])
+                    print(f'{cell} and {cycle} processed till now')
+
+                if 'Q' in vars_: 
+                    temp_list_charge[cell].append(data_dict[cell][cycle]['Charge (C)'])
+                    data_charge[cell] = np.nan_to_num(temp_list_charge[cell])
+                    print(f'{cell} and {cycle} processed till now')
+                
+                if 'C' in vars_: 
+                    temp_list_capacity[cell].append(data_dict[cell][cycle]['Capacity (Ah)'])
+                    data_capacity[cell] = np.nan_to_num(temp_list_capacity[cell])
+                    print(f'{cell} and {cycle} processed till now')
+               
+
+
+    print("function has finished executing")
+    
+    return data_current, data_voltage, data_charge, data_capacity
+
+
+
+def transform_extend_data_contigency(data_dict, cells, vars_ = ['I', 'V' , 'Q', 'C'], all_ = ['Y', 'N'], max_cycles = 2000 ): 
+
+    """
+    Args: 
+
+    data_dict: Interpolated dictionary of all the cells
+    cells: list of cells to consider for analysis at a time
+    vars_: I: Current, V: Voltage, Q: Charge, C: Capacity 
+    all_ = 'Y' select cells will be processed else 'N' all cells will be processed
+
+    Output: 
+
+    time series data with shape: (cycles, max extended lenght, 1)
+    data_current:  dict for current 
+    data_voltage: dict for voltage 
+    data_charge: dict for charge
+    data_capacity: dict for capacity 
+
+    """
+    print("function has started executing")
+    
+    temp_list_current = defaultdict(list)
+    temp_list_voltage = defaultdict(list)
+    temp_list_charge = defaultdict(list)
+    temp_list_capacity = defaultdict(list)
+
+    data_current = dict()
+    data_voltage = dict()
+    data_charge = dict()
+    data_capacity = dict()
+
+    if 'Y' in all_: 
+        for cell in cells: 
+            for cycle in data_dict[cell].keys():
+
+                if 'I' in vars_: 
+                    temp_list_current[cell].append(data_dict[cell][cycle]['Current (A)'])
+                    data_current[cell] = to_time_series_dataset(temp_list_current[cell][:max_cycles])
+                    data_current[cell] = np.nan_to_num(data_current[cell])
+                    print(f'{cell} and {cycle} processed till now')
+
+                if 'V' in vars_: 
+                    temp_list_voltage[cell].append(data_dict[cell][cycle]['Voltage (V)'])
+                    data_voltage[cell] = to_time_series_dataset(temp_list_voltage[cell][:max_cycles])
+                    data_voltage[cell] = np.nan_to_num(data_voltage[cell])
+                    print(f'{cell} and {cycle} processed till now')
+
+                if 'Q' in vars_: 
+                    temp_list_charge[cell].append(data_dict[cell][cycle]['Charge (C)'])
+                    data_charge[cell] = to_time_series_dataset(temp_list_charge[cell][:max_cycles])
+                    data_charge[cell] = np.nan_to_num(data_charge[cell])
+                    print(f'{cell} and {cycle} processed till now')
+            
+                if 'C' in vars_: 
+                    temp_list_capacity[cell].append(data_dict[cell][cycle]['Capacity (Ah)'])
+                    data_capacity[cell] = to_time_series_dataset(temp_list_capacity[cell][:max_cycles])
+                    data_capacity[cell] = np.nan_to_num(data_capacity[cell])
+                    print(f'{cell} and {cycle} processed till now')
+    
+    if 'N' in all_: 
+
+        for cell, cell_value in data_dict.items(): 
+            for cycle, cycle_value in cell_value.items(): 
+
+                if 'I' in vars_: 
+                    temp_list_current[cell].append(data_dict[cell][cycle]['Current (A)'])
+                    data_current[cell] = to_time_series_dataset(temp_list_current[cell][:max_cycles])
+                    data_current[cell] = np.nan_to_num(temp_list_current[cell])
+                    print(f'{cell} and {cycle} processed till now')
+
+                if 'V' in vars_: 
+                    temp_list_voltage[cell].append(data_dict[cell][cycle]['Voltage (V) '])
+                    data_voltage[cell] = to_time_series_dataset(temp_list_voltage[cell][:max_cycles])
+                    data_voltage[cell] = np.nan_to_num(temp_list_voltage[cell])
+                    print(f'{cell} and {cycle} processed till now')
+
+                if 'Q' in vars_: 
+                    temp_list_charge[cell].append(data_dict[cell][cycle]['Charge (C)'])
+                    data_charge[cell] = to_time_series_dataset(temp_list_charge[cell][:max_cycles])
+                    data_charge[cell] = np.nan_to_num(temp_list_charge[cell])
+                    print(f'{cell} and {cycle} processed till now')
+                
+                if 'C' in vars_: 
+                    temp_list_capacity[cell].append(data_dict[cell][cycle]['Capacity (Ah)'])
+                    data_capacity[cell] = to_time_series_dataset(temp_list_capacity[cell][:max_cycles])
+                    data_capacity[cell] = np.nan_to_num(temp_list_capacity[cell])
+                    print(f'{cell} and {cycle} processed till now')
+
+
+    print("function has finished executing")
+    
+    return data_current, data_voltage, data_capacity, data_charge
+
+
+
+def transform_extend_data(data_dict, cells, vars_ = ['I', 'V' , 'Q', 'C'], all_ = ['Y', 'N']): 
+
+    """
+    Args: 
+    data_dict: Interpolated dictionary of all the cells
+    cells: list of cells to consider for analysis at a time
+    vars_: I: Current, V: Voltage, Q: Charge, C: Capacity 
+    all_ = 'Y' select cells will be processed else 'N' all cells will be processed
+
+    Output: 
+    time series data with shape: (cycles, max extended lenght, 1)
+    data_current:  dict for current 
+    data_voltage: dict for voltage 
+    data_charge: dict for charge
+    data_capacity: dict for capacity 
+
+    """
+    print("function has started executing")
+    
+    temp_list_current = defaultdict(list)
+    temp_list_voltage = defaultdict(list)
+    temp_list_charge = defaultdict(list)
+    temp_list_capacity = defaultdict(list)
+
+    data_current = dict()
+    data_voltage = dict()
+    data_charge = dict()
+    data_capacity = dict()
+
+    if 'Y' in all_: 
+        for cell in cells: 
+            for cycle in data_dict[cell].keys():
+
+                if 'I' in vars_: 
+                    temp_list_current[cell].append(data_dict[cell][cycle]['Current (A)'])
+                    data_current[cell] = to_time_series_dataset(temp_list_current[cell])
+                    data_current[cell] = np.nan_to_num(data_current[cell])
+                    print(f'{cell} and {cycle} processed till now')
+
+                if 'V' in vars_: 
+                    temp_list_voltage[cell].append(data_dict[cell][cycle]['Voltage (V) '])
+                    data_voltage[cell] = to_time_series_dataset(temp_list_voltage[cell])
+                    data_voltage[cell] = np.nan_to_num(data_voltage[cell])
+                    print(f'{cell} and {cycle} processed till now')
+
+                if 'Q' in vars_: 
+                    temp_list_charge[cell].append(data_dict[cell][cycle]['Charge (C)'])
+                    data_charge[cell] = to_time_series_dataset(temp_list_charge[cell])
+                    data_charge[cell] = np.nan_to_num(data_charge[cell])
+                    print(f'{cell} and {cycle} processed till now')
+            
+                if 'C' in vars_: 
+                    temp_list_capacity[cell].append(data_dict[cell][cycle]['Capacity (Ah)'])
+                    data_capacity[cell] = to_time_series_dataset(temp_list_capacity[cell])
+                    data_capacity[cell] = np.nan_to_num(data_capacity[cell])
+                    print(f'{cell} and {cycle} processed till now')
+    
+    if 'N' in all_: 
+
+        for cell, cell_value in data_dict.items(): 
+            for cycle, cycle_value in cell_value.items(): 
+
+                if 'I' in vars_: 
+                    temp_list_current[cell].append(data_dict[cell][cycle]['Current (A)'])
+                    data_current[cell] = to_time_series_dataset(temp_list_current[cell])
+                    data_current[cell] = np.nan_to_num(temp_list_current[cell])
+                    print(f'{cell} and {cycle} processed till now')
+
+                if 'V' in vars_: 
+                    temp_list_voltage[cell].append(data_dict[cell][cycle]['Voltage (V) '])
+                    data_voltage[cell] = to_time_series_dataset(temp_list_voltage[cell])
+                    data_voltage[cell] = np.nan_to_num(temp_list_voltage[cell])
+                    print(f'{cell} and {cycle} processed till now')
+
+                if 'Q' in vars_: 
+                    temp_list_charge[cell].append(data_dict[cell][cycle]['Charge (C)'])
+                    data_charge[cell] = to_time_series_dataset(temp_list_charge[cell])
+                    data_charge[cell] = np.nan_to_num(temp_list_charge[cell])
+                    print(f'{cell} and {cycle} processed till now')
+                
+                if 'C' in vars_: 
+                    temp_list_capacity[cell].append(data_dict[cell][cycle]['Capacity (Ah)'])
+                    data_capacity[cell] = to_time_series_dataset(temp_list_capacity[cell])
+                    data_capacity[cell] = np.nan_to_num(temp_list_capacity[cell])
+                    print(f'{cell} and {cycle} processed till now')
+
+    print("function has finished executing")
+    
+    return data_current, data_voltage, data_capacity, data_charge
+
+
+def plot_clusters(data_dict, cells, labels, alpha_val = 1, vars_ = ['I','V','Q','C']): 
+    """
+    Plot the clustered and non clustered cycles per cell 
+
+    Args: 
+    data_dict: dictionary with arrays of shape(x,y,1)
+    cells: specific cells 
+    labels: cluster labels obtained from time series clustering // can work with any clustering
+    alpha_val: opacity of cycle values
+
+    """
+    for cell in cells:
+
+        plt.figure(figsize=(6, 5))
+
+        for yi in range(2):   
+
+            for xx in data_dict[cell][labels[cell]== yi]: 
+
+                plt.plot(xx.ravel(), alpha = alpha_val)
+
+            plt.title(f"{cell} with cluster {yi}")
+
+            if 'I' in vars_: 
+                plt.ylabel("Current (A)")
+            if 'V' in vars_: 
+                plt.ylabel('Voltage (V)')
+            if 'Q' in vars_: 
+                plt.ylabel('Charge (C)')
+            if 'C' in vars_: 
+                plt.ylabel('Capacity (Ah')
+
+            plt.xlabel("In_Cycle_Time (s)")
+
+            plt.tight_layout()
+            plt.show()
+
+
+def plot_transformed_data(data_dict, cells, alpha_val = 1, vars_ = ['I','V','Q','C']): 
+
+    """
+    Plot the transformed data of shape: (x,y,1)
+
+    Args: 
+    data_dict: dictionary with arrays of shape(x,y,1)
+    cells: specific cells 
+    alpha_val: opacity of cycle values
+    
+    """
+
+    for cell in cells: 
+
+        plt.figure(figsize=(6, 5))
+
+        for xx in data_dict[cell]: 
+
+            plt.plot(xx.ravel(), alpha = alpha_val)
+
+        plt.title(cell)
+        if 'I' in vars_: 
+            plt.ylabel("Current (A)")
+        if 'V' in vars_: 
+            plt.ylabel('Voltage (V)')
+        if 'Q' in vars_: 
+            plt.ylabel('Charge (C)')
+        if 'C' in vars_: 
+            plt.ylabel('Capacity (Ah')
+
+        plt.xlabel("In_Cycle_Time (s)")
+        plt.tight_layout()
+        plt.show()
+
+
+def dim_reduction(data_dict, cells, num_comp=2): 
+    ''' 
+    We use this function to perfom PCA analysis on time series data. Our goal is to reduce multi-dimension data to two dimensions
+    Args: 
+
+    train_x:/ data_dict: time series data with shape: (cycles, max extended lenght, 1)  
+    cells: list of cells to consider at a time 
+
+    Output:
+    mySeries_transformed: 2 dimensional dictionary with transformed values 
+    ''' 
+    # Initialise empty dictionaries 
+    pca = {}
+    my_series_transformed = {}
+    train_2_x = {}
+    n_samples = {}
+    nx = {}
+    ny = {}
+
+    for cell in cells:
+        n_samples[cell], nx[cell], ny[cell] = data_dict[cell].shape
+        # Reshape this two from a 2D array from a 1D array 
+        train_2_x[cell] = data_dict[cell].reshape((n_samples[cell],nx[cell]*ny[cell]))
+        # Convert the nan values to zero 
+        train_2_x[cell] = np.nan_to_num(train_2_x[cell])
+        # PCA dim reduction to two components
+        pca[cell] = PCA(n_components= num_comp)
+        # Transform the series to 2D 
+        my_series_transformed[cell]= pca[cell].fit_transform(train_2_x[cell])
+        
+    return my_series_transformed
+        
+        
+def Kmeans_clustering(data_dict, cells, cluster_val =2): 
+
+    """
+    data_dict: 2D data dictionary 
+    
+    cells: list of cells to be considered for analysis 
+    """
+    
+    k_clusters = {}
+    labels = {}
+
+    for cell in cells:
+         
+        k_clusters[cell] = KMeans(n_clusters = cluster_val, max_iter = 5000)
+        labels[cell] = k_clusters[cell].fit_predict(data_dict[cell])
+
+    return labels
+
