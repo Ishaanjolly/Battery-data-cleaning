@@ -36,7 +36,9 @@ from scipy import interpolate
 
 def plot_eol_batteries(y, y_NCA, x_NCA, y_LFP, x_LFP, y_NMC, x_NMC):
     """
+    This function will plot eol of the batteries of different chemistries. 
     Args:
+    
     y_NCA (dict): interpolated cycles for batteries of NCA chemistry
     x_NCA (dict): interpolated capacity per nominal capacity of NCA chemistry
     y_LFP (dict): interpolated cycles for batteries of LFP chemistry
@@ -84,10 +86,10 @@ def plot_eol_batteries(y, y_NCA, x_NCA, y_LFP, x_LFP, y_NMC, x_NMC):
 
 def plot_interpolated_capacity_temp_wise(x, y, x_NMC, y_NMC, x_NCA, y_NCA, y_LFP, x_LFP, temp = ['15C','25C', '35C']): 
     
-    ##Come back to this function, something is odd -- It is not working 
+ 
     
     """
-    The goal of this function is to plot cells od different temperatures together
+    The goal of this function is to plot cells of different temperatures together
     
     Args:
     y_NCA (dict): interpolated cycles for batteries of NCA chemistry
@@ -252,6 +254,7 @@ def EOL_evaluation(xnew, ynew):
                 for val in y_NCA[cell].flat: # Array flattening is done to compare each element within an array 
                     if val <= 0.8: # consider values below 
                         for cycle in x_NCA[cell].flat: 
+                            # Store the EOL of the chemistry with the cycle
                             EOL_NCA[cell] = cycle
              
 
@@ -305,20 +308,14 @@ def capacity_interpolation(capacity_list, cells, labels,label_val = 1, verbose =
     f = {}
     xnew = {}
     ynew = {}
-    y_max = {}
-    idx_max = {}
-    y_temp = {}
+ 
     test_capacity_interpolated = {}
     for cell in cells:
         test_capacity_interpolated[cell] = []
         x[cell] = np.array(capacity_list[cell])[:,0].flatten()[np.where(labels[cell] == label_val)] # Cycle 
         y[cell] = np.array(capacity_list[cell])[:,1].flatten()[np.where(labels[cell] == label_val)] # Capacity 
-        
-        #idx_max[cell] = np.argmax(y[cell])
-        # Take the minimum capacity
-        #y_max[cell] = y[cell][idx_max[cell]]
-        #y_max[cell] = np.minimum.accumulate(y[cell])
-        y[cell] = np.minimum.accumulate(y[cell])
+        # Accumilate the capacity values in a decreasing order. 
+        y[cell] = np.minimum.accumulate(y[cell]) 
         
         x_top[cell] = []
         y_top[cell]= []
@@ -351,6 +348,7 @@ def capacity_interpolation(capacity_list, cells, labels,label_val = 1, verbose =
 
 def plot_test_capacities(capacity_list, capacity_dict,cells, labels, label_val = 1, type = ['all', 'indv']): 
     """
+    Plots the test capacities without 
     Args: 
     capacity_list(list/array): capacity list of cycles per capacity value // this is the unfiltered capacity list 
     capacity_dict(dict): capacity dictionary containing maximum value of capacity per cycle 
@@ -394,7 +392,8 @@ def plot_test_capacities(capacity_list, capacity_dict,cells, labels, label_val =
 def plot_test_capacities_filtered(capacity_dict,cells, capacity_array, type = ['all', 'indv']):
 
     """
-    In this function we plot the filtered capacities (under assumption that every third cycle is test cycle)
+    Plot the filtered capacities (under assumption that every third cycle is test cycle)
+    
     capacity_dict (dict): 
     capacity_array (list): 
     type (binary): all: all plots on the same axis, indv: plots on different axis 
@@ -483,7 +482,8 @@ def test_capacity_no_filter(capacity_dict, cells, all_ = ['Y', 'N']):
 def test_capacity_filtering(capacity_dict, cells, all_ = ['Y', 'N']): 
 
     """
-    In this function we filter the test cycles from normal cycles assuming that every third cycle is a test cycle
+    In this function we filter the test cycles from normal cycles assuming that every third cycle is a test cycle // This method was 
+    explored in addition to the clustering method. 
 
     Args: 
     capacity_dict (dict): capacity dict 
@@ -554,7 +554,10 @@ def test_capacity_filtering(capacity_dict, cells, all_ = ['Y', 'N']):
 def generate_capacity_values(data_dict, cells, all_ = ['Y', 'N']): 
 
     """
+    This function was created to have the maximum capacity from each cycle in the time series. 
+    
     Args: 
+
     data_dict (dict): Interpolated data dictionary 
     cells (list): selected cells for which we want the maximum capacity values per cycle 
     all_: Y: if selected cells are to be considered, and N otherwise
@@ -637,6 +640,11 @@ def identify_test_cycles(labels, cells):
 
 
 def merge_dictionaries(*args):
+    """ 
+    This function was created to merge the pickle files 
+    *args: dictionary values you want to merge.
+    
+    """
     return dict(chain.from_iterable(d.items() for d in args))
 
 
@@ -732,9 +740,12 @@ def time_series_scaler(data_dict, cells, all_ = ['Y', 'N']):
     
     return data_scaled
 
-def time_series_kmeans(data_dict, cells, all_ = ['Y', 'N'], cluster_value = 2, job_val =2): 
+def time_series_kmeans(data_dict, cells, all_ = ['Y', 'N'], cluster_value = 2, job_val = None): 
 
     """
+    This function uses the time series k means clustering to cluster the time series. By default we have set the cluster
+    value to 2; however the user can change as desired. 
+    
     Args: 
     data_dict: dictionary with array of shape (x,y,1)
     cells: cells that you want to be considered
@@ -768,6 +779,9 @@ def time_series_kmeans(data_dict, cells, all_ = ['Y', 'N'], cluster_value = 2, j
 
 def test_train_split(data, cells, splitting_coef = 0.6): 
     """
+    This funciton was created to split the time series. The goal was to cluster each time series till a certain cycle for faster 
+    implementation. 
+    
     Args: 
     
     data: 1D array containing per cycle data for each cell 
@@ -825,6 +839,8 @@ def array_length(data_dict, cells):
 
 def remove_outliers(data_dict, cells, thershold = 900 , vars_ = ['I', 'V', 'Q', 'C']): 
     """
+    This function removes the cycles which have been excessively cycled; however have no data. 
+    
     Args: 
     data_dict (dict): interpolated data dictionary with Current, Voltage, Capacity and Charge values // if more values 
     cells(list): cells to be considered for the outlier removal 
@@ -864,6 +880,8 @@ def remove_outliers(data_dict, cells, thershold = 900 , vars_ = ['I', 'V', 'Q', 
 def transform_data(data_dict, cells = None, vars_ = ['I', 'V' , 'Q', 'C'], all_ = ['Y','N']): 
 
     """
+    This function transforms the data to a time series format, however does not extend the each series to the maximum length. 
+    
     Args: 
 
     data_dict: Interpolated dictionary of all the cells
@@ -952,6 +970,10 @@ def transform_data(data_dict, cells = None, vars_ = ['I', 'V' , 'Q', 'C'], all_ 
 def transform_extend_data_contigency(data_dict, cells, vars_ = ['I', 'V' , 'Q', 'C'], all_ = ['Y', 'N'], max_cycles = 2000 ): 
 
     """
+    This function was created in attempt to cluster the time series till a centrain cycle length. Not all test cycles can be obtained 
+    through this method. 
+    
+    
     Args: 
 
     data_dict: Interpolated dictionary of all the cells
@@ -1047,6 +1069,8 @@ def transform_extend_data_contigency(data_dict, cells, vars_ = ['I', 'V' , 'Q', 
 def transform_extend_data(data_dict, cells, vars_ = ['I', 'V' , 'Q', 'C'], all_ = ['Y', 'N']): 
 
     """
+    This function tranfroms the data to a useable time series format, and then 
+    
     Args: 
     data_dict: Interpolated dictionary of all the cells
     cells: list of cells to consider for analysis at a time
@@ -1079,6 +1103,7 @@ def transform_extend_data(data_dict, cells, vars_ = ['I', 'V' , 'Q', 'C'], all_ 
 
                 if 'I' in vars_: 
                     temp_list_current[cell].append(data_dict[cell][cycle]['Current (A)'])
+                    # Conver dictionary to time series shape: (cycles, cycle lenght, 1). This will also zero pad 
                     data_current[cell] = to_time_series_dataset(temp_list_current[cell])
                     data_current[cell] = np.nan_to_num(data_current[cell])
                     print(f'{cell} and {cycle} processed till now')
