@@ -7,7 +7,7 @@ In this repository utilising the data from Sandia National Laboratories (SNL) at
 When tested for state of health each batteries, batteries are tested with repeated cycles of charge and discharge. These cycles are used to determine number of times a battery could be used until it deteriorates. These cycles differ from the normal cycles in the their charge and discharge curve behaviour, and subsequently obseravable for other features such as: current, voltage, capacity, discharge capacity etc. Our goal in this project is to differentiate the normal cycles from the test cycles. To do, we consider the current versus in cycle time curves [any variable could be used], as the test cycling is directly visible. Thus, we adopt a time series clustering method to differentiate between a test cycle and a normal cycle. 
 
 
-## Supervision 
+## Supervision 
 
 The project was supervised by Dr Gonçalo Dos Reis [G.dosReis@ed.ac.uk] and Calum Strange [C.Strange-1@sms.ed.ac.uk] at the University of Edinburgh. 
 
