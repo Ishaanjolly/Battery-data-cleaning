@@ -34,6 +34,53 @@ from scipy.spatial.distance import cdist
 from scipy import interpolate
 
 
+def plot_eol_batteries(y, y_NCA, x_NCA, y_LFP, x_LFP, y_NMC, x_NMC):
+    """
+    Args:
+    y_NCA (dict): interpolated cycles for batteries of NCA chemistry
+    x_NCA (dict): interpolated capacity per nominal capacity of NCA chemistry
+    y_LFP (dict): interpolated cycles for batteries of LFP chemistry
+    x_LFP (dict): interpolated capacity per nominal capacity of LFP chemistry
+    y_NMC (dict): interpolated cycles for batteries of NMC chemistry
+    x_NMC (dict): interpolated capacity per nominal capacity of NMC chemistry
+    y (dict): Unfiltered dictionary containing all chemistry cycles
+
+    Output:
+    Plots of batteries with upto 80% capacity
+    """
+    x_NMC_temp = {}
+    y_NMC_temp = {}
+    x_NCA_temp = {}
+    y_NCA_temp = {}
+    x_LFP_temp = {}
+    y_LFP_temp = {}
+
+    for cell in y.keys() :
+        if cell.startswith('./Data/NMC'):
+            try:      # select the values above 0.8 only. This ensures that the cells have reached alteast 80% capacity
+                y_NMC_temp[cell]= y_NMC[cell][y_NMC[cell]>0.8]
+                x_NMC_temp[cell] = x_NMC[cell][y_NMC[cell]>0.8]
+                plt.plot(x_NMC_temp[cell].flat, y_NMC_temp[cell].flat, color = 'red')
+            except KeyError:
+                pass
+        if cell.startswith('./Data/LFP'):
+            try:
+                y_LFP_temp[cell]= y_LFP[cell][y_LFP[cell]>0.8]
+                x_LFP_temp[cell] = x_LFP[cell][y_LFP[cell]>0.8]
+                plt.plot(x_LFP_temp[cell].flat, y_LFP_temp[cell].flat, color = 'blue' )
+            except KeyError:
+                pass
+        if cell.startswith('./Data/NCA'):
+            try:
+                y_NCA_temp[cell]= y_NCA[cell][y_NCA[cell]>0.8]
+                x_NCA_temp[cell] = x_NCA[cell][y_NCA[cell]>0.8]
+                plt.plot(x_NCA_temp[cell].flat, y_NCA_temp[cell].flat, color = 'black')
+            except KeyError:
+                pass
+            plt.xlabel("Cycles")
+            plt.ylabel("Initial Capacity")
+    plt.show()
+
 
 def plot_interpolated_capacity_temp_wise(x, y, x_NMC, y_NMC, x_NCA, y_NCA, y_LFP, x_LFP, temp = ['15C','25C', '35C']): 
     
@@ -42,17 +89,26 @@ def plot_interpolated_capacity_temp_wise(x, y, x_NMC, y_NMC, x_NCA, y_NCA, y_LFP
     """
     The goal of this function is to plot cells od different temperatures together
     
-    Args: 
+    Args:
+    y_NCA (dict): interpolated cycles for batteries of NCA chemistry
+    x_NCA (dict): interpolated capacity per nominal capacity of NCA chemistry
+    y_LFP (dict): interpolated cycles for batteries of LFP chemistry
+    x_LFP (dict): interpolated capacity per nominal capacity of LFP chemistry
+    y_NMC (dict): interpolated cycles for batteries of NMC chemistry
+    x_NMC (dict): interpolated capacity per nominal capacity of NMC chemistry
+    x,y (dict): Interpolated capacity and cycle values for all the cells
     
+    Output:
+    Plots of chemistries temperature wise
     
 
     """
-    x_NMC_temp = { }
-    y_NMC_temp = { }
-    x_NCA_temp = { }
-    y_NCA_temp = { }
-    x_LFP_temp = { }
-    y_LFP_temp = { }
+    x_NMC_temp = {}
+    y_NMC_temp = {}
+    x_NCA_temp = {}
+    y_NCA_temp = {}
+    x_LFP_temp = {}
+    y_LFP_temp = {}
     
     
     # Group cells of the same temperature together 
@@ -141,7 +197,7 @@ def plot_interpolated_capacity_temp_wise(x, y, x_NMC, y_NMC, x_NCA, y_NCA, y_LFP
                 except KeyError: 
                     continue
 
-            plt.xlabel("Cycles")
+            plt.xlabel("Cycles") #
             plt.ylabel("Initial Capacity (%)")
         plt.show()
             
