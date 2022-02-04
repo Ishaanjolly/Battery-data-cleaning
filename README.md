@@ -26,7 +26,7 @@ The project was supervised by Dr Gonçalo Dos Reis [G.dosReis@ed.ac.uk] and Calu
  `new_utils`: A new utility function made for purpose of data cleaning and time series clustering. 
 
  The module contains following files:  
-  `
+  
  `new_utils_gen_helper.py`: This file contains several functions relate to data cleaning, , the usage is explained within the file itself 
  
  `new_utits_interpolation.py`: This file contains the interpolation function, which we use to regularise the time series, and filling in the missing values through interpolation. 
