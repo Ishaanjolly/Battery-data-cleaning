@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 This file is an extension of the previous work by Calum for which I am very grateful! :)
-
+Goal of this file is to clean the time series csvs and convert to pickle for usage in our machine learning models
 Penulimate version created on 21 Jan 2022
 
 @author: Ishaan
@@ -76,14 +76,6 @@ for f in files:
     cell_data[f] = cell_data[f].drop(columns = {'Categorical_Index', 'Cycle_Index', 'Step_Time (s)'})
 
 
-#print(len(new_keys))
-
-#print(cell_data['/Users/ishaanjolly/Desktop/Research - Github/Data/NCA_35C_0-100_0.5-1C_d_timeseries.csv'].values())
-
-#orignal_keys = list(cell_data.keys())
-
-##new_cell_data[new_keys] = cell_data.pop(orignal_keys)
-
 df = {}
            
 for f in files:
@@ -155,9 +147,7 @@ cells  = ['NCA_35C_0-100_0.5-1C_d','NCA_35C_0-100_0.5-2C_a','NMC_25C_20-80_0.5-0
 'LFP_25C_0-100_0.5-1C_d','NCA_25C_40-60_0.5-0.5C_a','NMC_25C_20-80_0.5-3C_a','LFP_25C_20-80_0.5-0.5C_c','LFP_25C_0-100_0.5-2C_a',
 'NMC_25C_0-100_0.5-0.5C_a','LFP_15C_0-100_0.5-1C_a','NMC_35C_0-100_0.5-1C_b','LFP_25C_20-80_0.5-0.5C_d','LFP_25C_0-100_0.5-1C_c',
 'NCA_25C_0-100_0.5-0.5C_a','NCA_25C_0-100_0.5-1C_b','NCA_15C_0-100_0.5-2C_b','NMC_25C_40-60_0.5-0.5C_a']
-            
-            
-            
+                
 """    
 
 

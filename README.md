@@ -1,25 +1,32 @@
 # Battery-data-cleaning
 
-In this repository we will be cleaning the Sandia National Laboratories (SNL) battery dataset obtained from https://www.batteryarchive.org/list.html?time=0001. The goal of this project is to ensure the data is cleaned adequately for subsequent machine learning predictions on battery life. 
-
-In order to run the scripts ensure that the following: 
-
- - Ensure that the scripts are run in order of their definitions 
- - Ensure that path of the scripts are correctly set 
+In this repository utilising the data from Sandia National Laboratories (SNL) at https://www.batteryarchive.org/list.html?time=0001. 
  
- 
+ ##  Goal of the project 
+
+When tested for state of health each batteries, batteries are tested with repeated cycles of charge and discharge. These cycles are used to determine number of times a battery could be used until it deteriorates. These cycles differ from the normal cycles in the their charge and discharge curve behaviour, and subsequently obseravable for other features such as: current, voltage, capacity, discharge capacity etc. Our goal in this project is to differentiate the normal cycles from the test cycles. To do, we consider the current versus in cycle time curves [any variable could be used], as the test cycling is directly visible. Thus, we adopt a time series clustering method to differentiate between a test cycle and a normal cycle. 
+
+
+## Supervision 
+
+The project was supervised by Dr Gonçalo Dos Reis [G.dosReis@ed.ac.uk] and Calum Strange [C.Strange-1@sms.ed.ac.uk] at the University of Edinburgh. 
+
  ## The repository contains following files: 
  
- `helper.py`: Creates the step_time and in_cycle_time values for each cycle within the time series
+ `cycle_extraction.py`: Cycle data is cleane and converted to a pickle file for later usage in our predictions and storage. 
  
- `snl_extraction_copy.py`: The cleaned data is mapped to python dictionary for later usage. It is stored in form of a pickle object `snl_timeseries_cleaned.pkl`
+ `generate_plots.py`: This is a [temporary] plotting script made to plot curves of all of the interpolated variables
  
- `snl_extraction.py`: Cycle data is mapped to a python dictionary, and stored in form of a pickle object `snl_cycle_data.pkl`
+ `timeseries_extraction.py`: Time series data is cleaned and converted to a pickle file for later usage in our predictions and storage. 
  
- `interpolation.py`: The data obtained in `snl_timeseries_cleaned.pkl` is re-indexed and anamolous cycles values which are have a step_time over a threshold are removed. The resulting file is stored in `snl_interpld.pkl` 
+ `Data cleaning.ipynb`: Python notebook with the implementation of the functions in  `new_utils`
  
- `extend.py`: To ensure that every cycle within the time series has the same length the data is extended to maximum length of each series. The resulting file is stored in `snl_extend_interpld.pkl`
+ Module:
  
- `Data cleaning.copy.ipynb`: Our final goal to filter the test cycles from the normal cycles done via time series clustering are done in this python notebook. 
- 
+ `new_utils`: A new utility function made for purpose of data cleaning and time series clustering. 
+
+ The module contains following files:  
+  `
+ `new_utils_gen_helper.py`: This file contains several functions relate to data cleaning, , the usage is explained within the file itself 
+ `new_utits_interpolation.py`: This file contains the interpolation function, which we use to regularise the time series, and filling in the missing values through interpolation. 
  
