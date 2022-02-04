@@ -47,4 +47,4 @@ The project was supervised by Dr Gonçalo Dos Reis [G.dosReis@ed.ac.uk] and Calu
 
 **Step 7**: Now we interpolate the missing values between the test cycles using `capacity_interpolation`. 
 
-**Step 8**: The end of life of the cells can be evaluated with the function  `EOL_evaluation`. Finally if the plots are required to be generated please use `plot_interpolated_capacity_temp_wise` for `temperature wise plots or plot_eol_batteries for all batteries`. 
+**Step 8**: The end of life of the cells can be evaluated with the function  `EOL_evaluation`. Finally if the plots are required to be generated please use `plot_interpolated_capacity_temp_wise` for temperature wise plots or `plot_eol_batteries` for all batteries. 
