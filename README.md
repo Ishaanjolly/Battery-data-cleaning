@@ -31,20 +31,20 @@ The project was supervised by Dr Gonçalo Dos Reis [G.dosReis@ed.ac.uk] and Calu
  
  `new_utits_interpolation.py`: This file contains the interpolation function, which we use to regularise the time series, and filling in the missing values through interpolation. 
 
- ## Method for running the scripts: 
+ ## Method for running the scripts:
 
-Step 1: Convert the time series data into pickle file by runing the script `timeseries_extraction.py`
+**Step 1**: Convert the time series data into pickle file by runing the script `timeseries_extraction.py`
 
-Step 2: Call the interpolation function in new_utits_interpolation.py from Data_cleaning.py and store the interpolated value in a pickle file 
+**Step 2**: Call the interpolation function in new_utits_interpolation.py from Data_cleaning.py and store the interpolated value in a pickle file 
 
-Step 3: Begin the data transformation for time series by running the function time_series_cluster. This function is required for easy user interface: it will remove the cycles from cells with no data, as well as do zero padding to have all the series of the same length, and finally it will produce clusters. Due to the large nature of series, it is advised to store these values. 
+**Step 3:** Begin the data transformation for time series by running the function time_series_cluster. This function is required for easy user interface: it will remove the cycles from cells with no data, as well as do zero padding to have all the series of the same length, and finally it will produce clusters. Due to the large nature of series, it is advised to store these values. 
 
-Step 4: Use plot clusters from  `new_utits_interpolation.py` to plot see the differentiated normal cycles and test cycles.  Call `identify_test_cycles` to see the list of test cycles that were identified. 
+**Step 4**: Use plot clusters from  `new_utits_interpolation.py` to plot see the differentiated normal cycles and test cycles.  Call `identify_test_cycles` to see the list of test cycles that were identified. 
 
-Step 5: Now we move to the capacity values, we select the maximum capacity per cycle. To do this, call `generate_capacity_values` and `test_capacity_no_filter` from the `new_utits_interpolation.py`. 
+**Step 5**: Now we move to the capacity values, we select the maximum capacity per cycle. To do this, call `generate_capacity_values` and `test_capacity_no_filter` from the `new_utits_interpolation.py`. 
 
-Step 6: Use `plot_test_capacities` to see the test cycles in the capacity curve. 
+**Step 6**: Use `plot_test_capacities` to see the test cycles in the capacity curve. 
 
-Step 7: Now we interpolate the missing values between the test cycles using `capacity_interpolation`. 
+**Step 7**: Now we interpolate the missing values between the test cycles using `capacity_interpolation`. 
 
-Step 8: The end of life of the cells can be evaluated with the function  `EOL_evaluation`. Finally if the plots are required to be generated please use `plot_interpolated_capacity_temp_wise` for `temperature wise plots or plot_eol_batteries for all batteries`. 
+**Step 8**: The end of life of the cells can be evaluated with the function  `EOL_evaluation`. Finally if the plots are required to be generated please use `plot_interpolated_capacity_temp_wise` for `temperature wise plots or plot_eol_batteries for all batteries`. 
