@@ -35,9 +35,9 @@ The project was supervised by Dr Gonçalo Dos Reis [G.dosReis@ed.ac.uk] and Calu
 
 **Step 1**: Convert the time series data into pickle file by runing the script `timeseries_extraction.py`
 
-**Step 2**: Call the interpolation function in new_utits_interpolation.py from Data_cleaning.py and store the interpolated value in a pickle file 
+**Step 2**: Call the interpolation function in `new_utits_interpolation.py` from `Data_cleaning.py` and store the interpolated values in a pickle file 
 
-**Step 3:** Begin the data transformation for time series by running the function time_series_cluster. This function is required for easy user interface: it will remove the cycles from cells with no data, as well as do zero padding to have all the series of the same length, and finally it will produce clusters. Due to the large nature of series, it is advised to store these values. 
+**Step 3:** Begin the data transformation for time series by running the function `time_series_cluster`. This function is required for easy user interface: it will remove the cycles from cells with no data, as well as do zero padding to have all the series of the same length, and finally it will produce clusters. Due to the large nature of series, it is advised to store these values. 
 
 **Step 4**: Use plot clusters from  `new_utits_interpolation.py` to plot see the differentiated normal cycles and test cycles.  Call `identify_test_cycles` to see the list of test cycles that were identified. 
 
