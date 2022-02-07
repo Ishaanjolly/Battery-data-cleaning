@@ -1,4 +1,4 @@
-# Battery-data-cleaning
+# Battery data cleaning
 
 In this repository, we utilise the data from Sandia National Laboratories (SNL) at https://www.batteryarchive.org/list.html?time=0001. 
  
