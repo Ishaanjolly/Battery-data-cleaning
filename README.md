@@ -1,5 +1,7 @@
 # Battery data cleaning
 
+Update: 09/02/2022 - Clean the code in new_utils and time series data.. remove redundant lines of the code 
+
 In this repository, we utilise the data from Sandia National Laboratories (SNL) at https://www.batteryarchive.org/list.html?time=0001. 
  
  ##  Goal of the project 
@@ -33,7 +35,8 @@ The project was supervised by Dr Gonçalo Dos Reis [G.dosReis@ed.ac.uk] and Calu
 
  ## Method for running the scripts:
 
-**Step 1**: Convert the time series data into pickle file by runing the script `timeseries_extraction.py`
+
+**Step 1**: Convert the time series data into pickle file by runing the script `timeseries_extraction.py`. It is important to store the data downloaded from SNL labs in Data folder. 
 
 **Step 2**: Call the interpolation function in `new_utits_interpolation.py` from `Data_cleaning.py` and store the interpolated values in a pickle file 
 
