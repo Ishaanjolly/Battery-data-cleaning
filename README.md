@@ -1,6 +1,7 @@
 # Battery data cleaning
 
 Update: 09/02/2022 - Clean the code in new_utils and time series data.. remove redundant lines of the code 
+Update: 17/02/2022 - Added EFC's. Though code cleaning is required and some debugging. Finish this by 18/02
 
 In this repository, we utilise the data from Sandia National Laboratories (SNL) at https://www.batteryarchive.org/list.html?time=0001. 
  
