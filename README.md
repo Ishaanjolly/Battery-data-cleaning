@@ -1,10 +1,12 @@
 # Battery data cleaning
 
+Update: 09/02/2022 - Clean the code in new_utils and time series data.. remove redundant lines of the code 
+
 In this repository, we utilise the data from Sandia National Laboratories (SNL) at https://www.batteryarchive.org/list.html?time=0001. 
  
  ##  Goal of the project 
 
-When tested for state of health each batteries, batteries are tested with repeated cycles of charge and discharge. These cycles are used to determine number of times a battery could be used until it deteriorates. These cycles differ from the normal cycles in the their charge and discharge curve behaviour, and subsequently obseravable for other features such as: current, voltage, capacity, discharge capacity etc. Our goal in this project is to differentiate the normal cycles from the test cycles. To do, we consider the current versus in cycle time curves [any variable could be used], as the test cycling is directly visible. Thus, we adopt a time series clustering method to differentiate between a test cycle and a normal cycle. 
+When tested for the state of health, each battery is tested with repeated charge and discharge cycles. These cycles are used to determine the number of times a battery could be used until it deteriorates. These cycles differ from the regular cycles in their charge and discharge curve behaviour and are subsequently observable for other features such as current, voltage, capacity, discharge capacity etc. Our project aims to differentiate the regular cycles from the test cycles. We consider the current [or voltage or charge] versus cycle time curves, as the test cycling is directly visible. Thus, we adopt a time series clustering method to differentiate between a test and a regular cycle. 
 
 
 ## Supervision 
@@ -33,7 +35,8 @@ The project was supervised by Dr Gonçalo Dos Reis [G.dosReis@ed.ac.uk] and Calu
 
  ## Method for running the scripts:
 
-**Step 1**: Convert the time series data into pickle file by runing the script `timeseries_extraction.py`
+
+**Step 1**: Convert the time series data into pickle file by runing the script `timeseries_extraction.py`. It is important to store the data downloaded from SNL labs in Data folder. 
 
 **Step 2**: Call the interpolation function in `new_utits_interpolation.py` from `Data_cleaning.py` and store the interpolated values in a pickle file 
 
