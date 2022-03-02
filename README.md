@@ -2,8 +2,9 @@
 
 
 In this repository, we utilise the data from Sandia National Laboratories (SNL) at https://www.batteryarchive.org/list.html?time=0001. 
- 
- ##  Goal of the project 
+.The script for downloading the data can be found at https://github.com/battery-lcf/batteryarchive. 
+
+##  Goal of the project 
 
 When tested for the state of health, each battery is tested with repeated charge and discharge cycles. These cycles are used to determine the number of times a battery could be used until it deteriorates. These cycles differ from the regular cycles in their charge and discharge curve behaviour and are subsequently observable for other features such as current, voltage, capacity, discharge capacity etc. Our project aims to differentiate the regular cycles from the test cycles. We consider the current [or voltage or charge] versus cycle time curves, as the test cycling is directly visible. Thus, we adopt a time series clustering method to differentiate between a test and a regular cycle. 
 
