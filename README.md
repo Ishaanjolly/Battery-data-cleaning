@@ -68,7 +68,8 @@ that the test cycles obtained are indeed full cycles.
 
 Here: *XX: Temperature of the cell, Y-YC_M:Charge and discharge.
 
-## Further questions on code: 
+## Further questions on the code:
+
 For any further questions on the code, please feel free to contact Ishaan Jolly [ijolly1997@gmail.com]. 
 
 
