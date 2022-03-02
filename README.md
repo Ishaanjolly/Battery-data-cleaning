@@ -1,7 +1,5 @@
 # Battery data cleaning
 
-Update: 09/02/2022 - Clean the code in new_utils and time series data.. remove redundant lines of the code 
-Update: 17/02/2022 - Added EFC's. Though code cleaning is required and some debugging. Finish this by 18/02
 
 In this repository, we utilise the data from Sandia National Laboratories (SNL) at https://www.batteryarchive.org/list.html?time=0001. 
  
@@ -30,10 +28,15 @@ The project was supervised by Dr Gonçalo Dos Reis [G.dosReis@ed.ac.uk] and Calu
 
  The module contains following files:  
   
- `new_utils_gen_helper.py`: This file contains several functions relate to data cleaning, the usage is explained within the file itself 
+ `new_utils_gen_helper.py`: This file contains several functions, mostly responsible for streamlining the data cleaning process and also the time series clustering.
  
  `new_utits_interpolation.py`: This file contains the interpolation function, which we use to regularise the time series, and filling in the missing values through interpolation. 
 
+
+ `new_utls_full_cycles.py`: This file contains the code to find the full cycles. Assuming that when a normal cycle is divided is divdided by a full cycle of a cell charged from `0 -100` we will obtain full cycles 
+ .The script also contains the functionality for visualisations.  
+ 
+ 
  ## Method for running the scripts:
 
 
@@ -52,3 +55,24 @@ The project was supervised by Dr Gonçalo Dos Reis [G.dosReis@ed.ac.uk] and Calu
 **Step 7**: Now we interpolate the missing values between the test cycles using `capacity_interpolation`. 
 
 **Step 8**: The end of life of the cells can be evaluated with the function  `EOL_evaluation`. Finally if the plots are required to be generated please use `plot_interpolated_capacity_temp_wise` for temperature wise plots or `plot_eol_batteries` for all batteries. 
+
+## Full cycles:
+
+A full cycle is typically defined as when a cell is cycles by by discharging it from 100% to 0%. Therefore, we assume assume that all cells LFC/NMC/NCA_XXc_0-100_Y-YC_M can be claimed to have been cycled 'fully'. 
+We imagine the length of these 'full cycles' for such cells to be the same. Therefore, in order to find the full cycles of other cells we use length from one of the cycles of such cells and divide with the lengths of each cycle to LFC/NMC/NCA_XXc_20-40_Y-YC_M 
+and LFC/NMC/NCA_XXc_40-60_Y-YC_M cells. The values that are closer to one (or can be called outliers) are the ones we become interested in. 
+
+To our surprise, the results found are quite assotonishing for it's similarity to previously obtained capacity curves which considered the max capacity value per cycle for each cell. Further the results obtained from clustering the time series to differentiate 
+between the test cycles and regular cycles are also quite similar. There are notable difference in some cases, which can be seen in `Data_cleaning.ipynb`. However, the results very clearly tell us 
+that the test cycles obtained are indeed full cycles. 
+
+Here: *XX: Temperature of the cell, Y-YC_M:Charge and discharge.
+
+## Further questions on code: 
+For any further questions on the code, please feel free to contact Ishaan Jolly [ijolly1997@gmail.com]. 
+
+
+
+
+
+
