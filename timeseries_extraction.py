@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 This file is an extension of the previous work by Calum for which I am very grateful! :)
-Goal of this file is to clean the time series csvs and convert to pickle for usage in our machine learning models
+Goal of this file is to clean the time series csv's and convert to pickle for usage in our machine learning models
 Penulimate version created on 21 Jan 2022
 
 @author: Ishaan
@@ -32,15 +32,15 @@ cell_data = {}
 
 for f in files: 
     temp_1[f] = pd.read_csv(f) 
+    
     # In cycle time starts from the start of the cycle to the end of the cycle 
-
     temp_1[f]['In_Cycle_Time (s)'] = (temp_1[f]['Test_Time (s)'].sub(temp_1[f].groupby('Cycle_Index')['Test_Time (s)'].transform('first'))) 
+    
     # Step Time is the gap between each in cycle time 
-
     temp_1[f]['Step_Time (s)'] = temp_1[f]['In_Cycle_Time (s)'].diff(1) ## This is the interval between each In_Cycle_Time (s)    
     temp_1[f]['Step_Time (s)'] = temp_1[f]['Step_Time (s)'].fillna(0)
+    
     # Convert the negative values to zero 
-
     temp_1[f].loc[temp_1[f]['Step_Time (s)']<0, 'Step_Time (s)'] = 0 
 
     # Drop redundant cycles if values in all columns is null 
@@ -56,17 +56,17 @@ for f in files:
     #cell_data[f] = cell_data[f].dropna(how='all')
 
     # Drop redundant columns and convert the values to float 
-    cell_data[f] = cell_data[f].drop(columns = {'Unnamed: 0','Discharge_Capacity (Ah)','Discharge_Energy (Wh)'})
+    cell_data[f] = cell_data[f].drop(columns = {'Unnamed: 0','Discharge_Capacity (Ah)'})
     cell_data[f][['Test_Time (s)', 'Cycle_Index','Current (A)', 'Voltage (V)', 'Charge_Capacity (Ah)','Charge_Energy (Wh)','Environment_Temperature (C)','Cell_Temperature (C)', 'In_Cycle_Time (s)', 'Step_Time (s)']].astype(float)
     cell_data[f]['Categorical_Index'] = cell_data[f]['Cycle_Index'].astype('category').astype(int)
 
     # We remove cycles where the sum of current and charge capacity is zero
-    temp_4 [f] = cell_data[f].groupby('Cycle_Index')['Current (A)'].transform(sum) != 0
+    temp_4 [f] = cell_data[f].groupby('Cycle_Index')['Current (A)'].transform(sum) != 0 # this is not required, however was responsible for a weird error
     cell_data[f] = cell_data[f].loc[temp_4[f]]
-    temp_5[f] = cell_data[f].groupby('Cycle_Index')['Charge_Capacity (Ah)'].transform(sum)!=0 
+    temp_5[f] = cell_data[f].groupby('Cycle_Index')['Charge_Capacity (Ah)'].transform(sum)!=0  # this is not required, however was responsible for a weird error
     cell_data[f] = cell_data[f].loc[temp_5[f]]
 
-    # Re sequencing the cycles for them to be in the right order 
+    # Re sequencing the cycles for them to be in the right order // Missing cycles were causing a problem for me
     temp_3[f] = cell_data[f].groupby('Cycle_Index').count().reset_index()
     temp_3[f]['shape'] = np.arange(1,temp_3[f].shape[0]+1)
     vals[f] =  temp_3[f][['shape','Categorical_Index']].values
@@ -80,8 +80,6 @@ df = {}
            
 for f in files:
     last_cycle_number =  int(cell_data[f]['New_Cycle_Index'].values[-1])
-    #print(last_cycle_number, f)
-    #print(last_cycle_number)
     df[f] = {}
     df[f]['Cycles'] = {}
      
@@ -101,7 +99,7 @@ import pickle
 
 print("Pickling of the file starts")
 
-with open('snl_timeseries_211.pkl', 'wb') as file:      
+with open('snl_timeseries_072.pkl', 'wb') as file:      
     pickle.dump(df, file)         
 
 print('Pickling  of the file ends')
@@ -129,7 +127,7 @@ for cell, cell_value in df.items():
         except ValueError:
             print(cell,cycle)
             
-# Replace the keys
+# Replace the keys -- I didn't attempt to do this, but one can easily change the dictionary keys :-) 
 cells  = ['NCA_35C_0-100_0.5-1C_d','NCA_35C_0-100_0.5-2C_a','NMC_25C_20-80_0.5-0.5C_b','NMC_25C_0-100_0.5-1C_c','NCA_35C_0-100_0.5-1C_c','LFP_35C_0-100_0.5-1C_b',
 'NMC_15C_0-100_0.5-1C_a','NMC_25C_0-100_0.5-2C_a', 'NMC_25C_0-100_0.5-1C_d', 'NCA_25C_20-80_0.5-0.5C_b','LFP_25C_20-80_0.5-3C_a',
 'NMC_25C_20-80_0.5-0.5C_d','NCA_25C_20-80_0.5-0.5C_c','LFP_25C_40-60_0.5-0.5C_a','NCA_35C_0-100_0.5-1C_b','LFP_35C_0-100_0.5-1C_c',
@@ -150,19 +148,6 @@ cells  = ['NCA_35C_0-100_0.5-1C_d','NCA_35C_0-100_0.5-2C_a','NMC_25C_20-80_0.5-0
                 
 """    
 
-
-
-
-
-
-
-
-
-
-
-        
-
-        #np.savetxt('test211.txt',cycle_time, fmt = '%d')
 
         
 

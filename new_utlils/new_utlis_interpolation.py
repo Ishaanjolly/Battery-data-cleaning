@@ -18,7 +18,7 @@ import matplotlib.pyplot as plt
 import pickle 
 
 
-def interpolation_timeseries(data_dict, vars_ = ['I','V', 'Q','C', 'CE', 'CT','ICT'], time_freq = 20, thershold = 100, store = ['yes', 'no']):
+def interpolation_timeseries(data_dict, vars_ = ['I','V', 'Q','C', 'CE','DE' 'CT','ICT'], time_freq = 20, thershold = 100, store = ['yes', 'no']):
     ## Initialise the lists
     cycles_imputed = 0
     cycles_removed = 0
@@ -62,6 +62,7 @@ def interpolation_timeseries(data_dict, vars_ = ['I','V', 'Q','C', 'CE', 'CT','I
             charge = np.insert(cumtrapz(current, time), 0, 0)
             charge_capacity = cycle_value['Charge_Capacity (Ah)'] # done
             charge_energy = cycle_value['Charge_Energy (Wh)']  
+            discharge_energy = cycle_value['Discharge_Energy (Wh)']
             cell_temp = cycle_value['Cell_Temperature (C)']
             regular_time = np.arange(np.min(time), np.max(time), time_freq)
 
@@ -92,6 +93,11 @@ def interpolation_timeseries(data_dict, vars_ = ['I','V', 'Q','C', 'CE', 'CT','I
                 if time.size and charge_energy.size >=2: 
                     f_ce = interp1d(time,charge_energy)
                     interpld_data[cell][cycle]['Charge_Energy (Wh)'] = f_ce(regular_time)
+            if 'DE' in vars_: 
+                if time.size and discharge_energy.size >=2: 
+                    f_de = interp1d(time,discharge_energy)
+                    interpld_data[cell][cycle]['Discharge_Energy (Wh)'] = f_de(regular_time)
+                
             if 'CT' in vars_: 
                 if time.size and cell_temp.size >=2: 
                     f_t = interp1d(time,cell_temp)
@@ -106,7 +112,7 @@ def interpolation_timeseries(data_dict, vars_ = ['I','V', 'Q','C', 'CE', 'CT','I
     if 'yes' in store: 
         print("Pickle execution starts")
 
-        with open('snl_timeseries_intrpld_212.pkl', 'wb') as file:
+        with open('snl_timeseries_intrpld_071.pkl', 'wb') as file:
             pickle.dump(interpld_data, file)      
 
         print("Program is executed")  
@@ -117,7 +123,11 @@ def interpolation_timeseries(data_dict, vars_ = ['I','V', 'Q','C', 'CE', 'CT','I
     return interpld_data
 
 
-#interpld_data = interpolation_timeseries(time_series_data, vars_ = ['I','V','Q','C'], time_freq = 20, thershold = 100, store = ['yes', 'no'])
+file_1 = open('snl_timeseries_072.pkl','rb')
+time_series_data = pickle.load(file_1)
+
+
+interpld_data = interpolation_timeseries(time_series_data, vars_ = ['I','V','Q','C','CE','DE'], time_freq = 20, thershold = 100, store = ['yes'])
 
 
  
