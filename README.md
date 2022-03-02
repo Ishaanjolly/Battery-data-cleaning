@@ -1,8 +1,7 @@
 # Battery data cleaning
 
 
-In this repository, we utilise the data from Sandia National Laboratories (SNL) at https://www.batteryarchive.org/list.html?time=0001. 
-.The script for downloading the data can be found at https://github.com/battery-lcf/batteryarchive. 
+In this repository, we utilise the data from Sandia National Laboratories (SNL) at https://www.batteryarchive.org/list.html?time=0001. The script for downloading the data can be found at https://github.com/battery-lcf/batteryarchive. 
 
 ##  Goal of the project 
 
