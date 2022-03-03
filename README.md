@@ -14,7 +14,7 @@ The project was supervised by Dr Gonçalo Dos Reis [G.dosReis@ed.ac.uk] and Calu
 
  ## The repository contains following files: 
  
- `cycle_extraction.py`: Cycle data is cleane and converted to a pickle file for later usage in our predictions and storage. 
+ `cycle_extraction.py`: Cycle data is cleaned and converted to a pickle file for later usage in our predictions and storage. 
  
  `generate_plots.py`: This is a [temporary] plotting script made to plot curves of all of the interpolated variables
  
@@ -60,18 +60,16 @@ The project was supervised by Dr Gonçalo Dos Reis [G.dosReis@ed.ac.uk] and Calu
 
 A full cycle is typically defined as when a cell is cycles by by discharging it from 100% to 0%. Therefore, we assume assume that all cells LFC/NMC/NCA_XXc_0-100_Y-YC_M can be claimed to have been cycled 'fully'. 
 We imagine the length of these 'full cycles' for such cells to be the same. Therefore, in order to find the full cycles of other cells we use length from one of the cycles of such cells and divide with the lengths of each cycle to LFC/NMC/NCA_XXc_20-40_Y-YC_M 
-and LFC/NMC/NCA_XXc_40-60_Y-YC_M cells. The values that are closer to one (or can be called outliers) are the ones we become interested in. 
+and LFC/NMC/NCA_XXc_40-60_Y-YC_M cells. A full cycle would have the value closer to the 'one', which could be the full ratio. Therefore, we concerns ourselves with outliers. 
 
 To our surprise, the results found are quite assotonishing for it's similarity to previously obtained capacity curves which considered the max capacity value per cycle for each cell. Further the results obtained from clustering the time series to differentiate 
-between the test cycles and regular cycles are also quite similar. There are notable difference in some cases, which can be seen in `Data_cleaning.ipynb`. However, the results very clearly tell us 
-that the test cycles obtained are indeed full cycles. 
+between the test cycles and regular cycles are also quite similar. There are notable difference in some cases, which can be seen in `Data_cleaning.ipynb`. However, the results very clearly tell us that the test cycles obtained are indeed full cycles, and can be claimed as 'Equivalent Full Cycle'. 
 
-Here: *XX: Temperature of the cell, Y-YC_M:Charge and discharge.
+Representations: *XX: Temperature of the cell, Y-YC_M: Charge and discharge.
 
 ## Further questions on the code:
 
 For any further questions on the code, please feel free to contact Ishaan Jolly [ijolly1997@gmail.com]. 
-
 
 
 
