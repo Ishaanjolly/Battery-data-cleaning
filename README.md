@@ -58,12 +58,12 @@ The project was supervised by Dr Gonçalo Dos Reis [G.dosReis@ed.ac.uk] and Calu
 
 ## Full cycles:
 
-A full cycle is typically defined as when a cell is cycles by by discharging it from 100% to 0%. Therefore, we assume assume that all cells LFC/NMC/NCA_XXc_0-100_Y-YC_M can be claimed to have been cycled 'fully'. 
-We imagine the length of these 'full cycles' for such cells to be the same. Therefore, in order to find the full cycles of other cells we use length from one of the cycles of such cells and divide with the lengths of each cycle to LFC/NMC/NCA_XXc_20-40_Y-YC_M 
-and LFC/NMC/NCA_XXc_40-60_Y-YC_M cells. A full cycle would have the value closer to the 'one', which could be the full ratio. Therefore, we concerns ourselves with outliers. 
+A complete cycle is typically defined as when a cell is cycles by discharging it from 100% to 0%. Therefore, we assume that all cells LFC/NMC/NCA_XXc_0-100_Y-YC_M can be claimed to have been cycled 'fully'. 
+We imagine the length of these 'full cycles' for such cells to be the same. Therefore, to find the complete cycles of other cells, we use the cycle length from one of the cycles of such cells and divide each cycle's measurements to LFC/NMC/NCA_XXc_20-40_Y-YC_M 
+and LFC/NMC/NCA_XXc_40-60_Y-YC_M cells. A complete cycle would have the value closer to the 'one', the whole ratio. Therefore, we concern ourselves with outliers. 
 
-To our surprise, the results found are quite assotonishing for it's similarity to previously obtained capacity curves which considered the max capacity value per cycle for each cell. Further the results obtained from clustering the time series to differentiate 
-between the test cycles and regular cycles are also quite similar. There are notable difference in some cases, which can be seen in `Data_cleaning.ipynb`. However, the results very clearly tell us that the test cycles obtained are indeed full cycles, and can be claimed as 'Equivalent Full Cycle'. 
+To our surprise, the results found are astonishing for their similarity to previously obtained capacity curves which considered the max capacity value per cycle for each cell. Further, the results obtained from clustering the time series to differentiate 
+between the test and regular cycles are similar. There are notable differences in some cases, as seen in `Data_cleaning.ipynb`. However, the results show that the test cycles obtained are complete and can be claimed as 'Equivalent Full Cycle'. 
 
 Representations: *XX: Temperature of the cell, Y-YC_M: Charge and discharge.
 
