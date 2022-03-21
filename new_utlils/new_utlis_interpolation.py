@@ -1,10 +1,7 @@
 # -*- coding: utf-8 -*-
 """
-Created on Tue Sep 21 14:24:59 2021
+Interpolation function to ensure all variables lie on the same time step. This work makes use of interpolation within Utils module.
 
-Interpolation function
-
-@author: Ishaan
 """
 
 #print("Program starts executing")
