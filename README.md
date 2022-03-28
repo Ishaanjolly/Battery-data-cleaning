@@ -1,9 +1,5 @@
 # Battery data cleaning
 
-
-**Update README
-
-
 In this repository, we utilise the data from Sandia National Laboratories (SNL) at https://www.batteryarchive.org/list.html?time=0001. The script for downloading the data can be found at https://github.com/battery-lcf/batteryarchive. 
 
 ##  Goal of the project 
@@ -18,14 +14,12 @@ The project was supervised by Dr Gonçalo Dos Reis [G.dosReis@ed.ac.uk] and Calu
  ## The repository contains following files: 
  
  `cycle_extraction.py`: Cycle data is cleaned and converted to a pickle file for later usage in our predictions and storage. 
- 
- `generate_plots.py`: This is a [temporary] plotting script made to plot curves of all of the interpolated variables
- 
+  
  `timeseries_extraction.py`: Time series data is cleaned and converted to a pickle file for later usage in our predictions and storage. 
  
  `Data cleaning.ipynb`: Python notebook with the implementation of the functions in  `new_utils`
  
- Module:
+ Modules:
  
  `new_utils`: A new utility function made for purpose of data cleaning and time series clustering. 
 
@@ -35,9 +29,7 @@ The project was supervised by Dr Gonçalo Dos Reis [G.dosReis@ed.ac.uk] and Calu
  
  `new_utits_interpolation.py`: This file contains the interpolation function, which we use to regularise the time series, and filling in the missing values through interpolation. 
 
-
- `new_utls_full_cycles.py`: This file contains the code to find the full cycles. Assuming that when a normal cycle is divided is divdided by a full cycle of a cell charged from `0 -100` we will obtain full cycles 
- .The script also contains the functionality for visualisations.  
+ `new_utls_full_cycles.py`: This file contains the code to find the full cycles.
  
  
  ## Method for running the scripts:
@@ -61,12 +53,11 @@ The project was supervised by Dr Gonçalo Dos Reis [G.dosReis@ed.ac.uk] and Calu
 
 ## Full cycles:
 
-A complete cycle is typically defined as when a cell is cycles by discharging it from 100% to 0%. Therefore, we assume that all cells LFC/NMC/NCA_XXc_0-100_Y-YC_M can be claimed to have been cycled 'fully'. 
+A complete cycle is typically defined as when a cell is discharged it from 100% to 0% or charged from 0% to 100%. Therefore, we assume that all cells LFC/NMC/NCA_XXc_0-100_Y-YC_M can be claimed to have been cycled 'fully'. 
 We imagine the length of these 'full cycles' for such cells to be the same. Therefore, to find the complete cycles of other cells, we use the cycle length from one of the cycles of such cells and divide each cycle's measurements to LFC/NMC/NCA_XXc_20-40_Y-YC_M 
 and LFC/NMC/NCA_XXc_40-60_Y-YC_M cells. A complete cycle would have the value closer to the 'one', the whole ratio. Therefore, we concern ourselves with outliers. 
 
-To our surprise, the results found are astonishing for their similarity to previously obtained capacity curves which considered the max capacity value per cycle for each cell. Further, the results obtained from clustering the time series to differentiate 
-between the test and regular cycles are similar. There are notable differences in some cases, as seen in `Data_cleaning.ipynb`. However, the results show that the test cycles obtained are complete and can be claimed as 'Equivalent Full Cycle'. 
+Further description of methods for full cycle identification and the algorithms accordingly are described in `Cleaning.ipynb`
 
 Representations: *XX: Temperature of the cell, Y-YC_M: Charge and discharge.
 

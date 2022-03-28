@@ -1,13 +1,11 @@
-# -*- coding: utf-8 -*-
 """
 
 This script contains the functions used for identification of full_cycles and also carries functions to explore the results
 through visualisations
 
-@author: Ishaan Jolly 
+@author: Ishaan 
 
 """
-
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -89,10 +87,35 @@ def EQ_cycles_detection_1(padded_dict, cells, interpld_data, verbose = False):
     
     return full_cycles_LFP, full_cycles_NMC,full_cycles_NCA
 
+
+def remove_testcycles(xnew, x): 
+    """
+    This function will remove the test cycles, from normal cycles, in order to be able to find the full cycles. 
+    
+    Args: 
+    ========= 
+    xnew (dict): Dict of interpolated cycles (all cycles)
+    x (dict): Dict of test cycles identified from clustering. 
+  
+
+    Output: 
+    =========
+    x_dash (dict): Dict exluding the test cycles. 
+
+    """
+    x_dash = {}
+    for cell in xnew.keys(): 
+        x_dash[cell] = set(xnew[cell]) - set(x[cell]) # Fastest way. 
+        x_dash[cell] = np.array(list(x_dash[cell]))
+        
+
+    return x_dash
+
+
 def mask_dict(padded_dict, unpadded_dict, xnew): 
     
     """
-    This function takes identified test cycles and masks the original dictionaries: padded and unpadded with their indices.
+    This function takes identified non-test cycles and masks the original dictionaries: padded and unpadded with their indices.
     
     Args: 
     ==========
@@ -117,6 +140,7 @@ def mask_dict(padded_dict, unpadded_dict, xnew):
         masked_unpadded_dict[cell] = unpadded_dict[cell][xnew[cell].astype(int)] # mask the unpadded dictionary with indices of the interpolated cycles
     
     return masked_padded_dict, masked_unpadded_dict
+
 
 
 def EQ_cycles_detection_2(padded_dict, cells, unpadded_dict, verbose = False): 
@@ -280,12 +304,12 @@ def EQ_cycles_detection_3(padded_dict, cells, unpadded_dict, verbose = False):
     for cell in list_cells: 
         if cell.startswith('./Data/LFP'): 
             concerned_LFP.append(cell)
-        elif cell.startwith('./Data/NMC'): 
+        elif cell.startswith('./Data/NMC'): 
             concerned_NMC.append(cell)
-        elif cell.startwith('./Data/NCA'): 
+        elif cell.startswith('./Data/NCA'): 
             concerned_NCA.append(cell)
     
-    for cell in concerned_LFP.keys():
+    for cell in concerned_LFP:
         if search_key_temp1 in cell: 
             concerned_LFP_1.append(cell)
         elif search_key_temp2 in cell: 
@@ -295,7 +319,7 @@ def EQ_cycles_detection_3(padded_dict, cells, unpadded_dict, verbose = False):
         elif search_key_temp4 in cell: 
             concerned_LFP_4.append(cell)
         
-    for cell in concerned_NMC.keys(): 
+    for cell in concerned_NMC: 
         if search_key_temp1 in cell: 
             concerned_NMC_1.append(cell)
         elif search_key_temp2 in cell: 
@@ -305,7 +329,7 @@ def EQ_cycles_detection_3(padded_dict, cells, unpadded_dict, verbose = False):
         elif search_key_temp4 in cell: 
             concerned_NMC_4.append(cell)
     
-    for cell in concerned_NCA.keys(): 
+    for cell in concerned_NCA: 
         if search_key_temp1 in cell: 
             concerned_NCA_1.append(cell)
         elif search_key_temp2 in cell: 
@@ -314,6 +338,10 @@ def EQ_cycles_detection_3(padded_dict, cells, unpadded_dict, verbose = False):
             concerned_NCA_3.append(cell)
         elif search_key_temp4 in cell: 
             concerned_NCA_4.append(cell)
+    
+    #print(concerned_LFP)
+    #print(concerned_NCA)
+    #print(concerned_NMC)
     
     if verbose: 
         print(f"{concerned_LFP_1[0]} cycle length is {padded_dict[concerned_LFP_1[0]].shape[1]}") 
@@ -345,9 +373,11 @@ def EQ_cycles_detection_3(padded_dict, cells, unpadded_dict, verbose = False):
             elif search_key_temp4 in cell: 
                 series_lengths_LFP_4[cell] = {len(series)/padded_dict[concerned_LFP_4[0]].shape[1] for series in unpadded_dict[cell]}
         
-        series_lengths_LFP = merge_dictionaries(series_lengths_LFP_1, series_lengths_LFP_2, series_lengths_LFP_3,series_lengths_LFP_4)
-        for series in series_lengths_LFP[cell]: 
-            full_cycles_LFP[cell].append(series)
+            series_lengths_LFP = merge_dictionaries(series_lengths_LFP_1, series_lengths_LFP_2, series_lengths_LFP_3,series_lengths_LFP_4)
+
+            for series in series_lengths_LFP[cell]: 
+                full_cycles_LFP[cell].append(series)
+        
         
         if cell.startswith('./Data/NMC'): 
             if search_key_temp1 in cell: 
@@ -359,9 +389,9 @@ def EQ_cycles_detection_3(padded_dict, cells, unpadded_dict, verbose = False):
             elif search_key_temp4 in cell: 
                 series_lengths_NMC_4[cell] = {len(series)/padded_dict[concerned_NMC_4[0]].shape[1] for series in unpadded_dict[cell]}
         
-        series_lengths_NMC = merge_dictionaries(series_lengths_NMC_1, series_lengths_NMC_2, series_lengths_NMC_3, series_lengths_NMC_4)
-        for series in series_lengths_NMC[cell]: 
-            full_cycles_NMC[cell].append(series)
+            series_lengths_NMC = merge_dictionaries(series_lengths_NMC_1, series_lengths_NMC_2, series_lengths_NMC_3, series_lengths_NMC_4)
+            for series in series_lengths_NMC[cell]: 
+                full_cycles_NMC[cell].append(series)
         
         if cell.startswith('./Data/NCA'): 
             if search_key_temp1 in cell: 
@@ -373,12 +403,12 @@ def EQ_cycles_detection_3(padded_dict, cells, unpadded_dict, verbose = False):
             elif search_key_temp4 in cell: 
                 series_lengths_NCA_4[cell] = {len(series)/padded_dict[concerned_NCA_4[0]].shape[1] for series in unpadded_dict[cell]}
         
-        series_lengths_NCA = merge_dictionaries(series_lengths_NCA_1, series_lengths_NCA_2, series_lengths_NCA_3, series_lengths_NCA_4)
-        for series in series_lengths_NCA[cell]: 
-            full_cycles_NCA[cell].append(series)
+            series_lengths_NCA = merge_dictionaries(series_lengths_NCA_1, series_lengths_NCA_2, series_lengths_NCA_3, series_lengths_NCA_4)
+            for series in series_lengths_NCA[cell]: 
+                full_cycles_NCA[cell].append(series)
             
-    
-    return full_cycles_LFP, full_cycles_NMC ,full_cycles_NCA
+        
+    return full_cycles_LFP,full_cycles_NMC,full_cycles_NCA
             
 
 def percentage_eq_cycles(padded_dict): 
@@ -398,30 +428,39 @@ def percentage_eq_cycles(padded_dict):
     percentage of test cycles in each cell.
     
     """
+    # Search keys for the dictionary 
     search_key_1 = '0-100' 
     search_key_2 = '20-80'
     search_key_3 = '40-60'
+    
+    # Intialise Empty dicts
     EFC_1 = {}
     EFC_2 = {}
     EFC_3 = {}
     for cell in padded_dict.keys(): 
         if search_key_1 in cell:
-            EFC_1[cell] = int(padded_dict[cell].shape[0] * (1))
+            EFC_1[cell] = int(padded_dict[cell].shape[0] * (1)) 
+         
         elif search_key_2 in cell: 
             EFC_2[cell] = int(padded_dict[cell].shape[0] * (0.6))
+ 
         elif search_key_3 in cell: 
             EFC_3[cell] = int(padded_dict[cell].shape[0] * (0.2))
             
     return EFC_1, EFC_2, EFC_3
             
 
-def EQ_cycle_dectection_3(xnew): 
+def EQ_cycle_detection_3(x_dash): 
     """
     This function considers DOD and the index of the cycle within each cell obtained after identification of test cycles. 
     
     Args:
+    =============
+    x_das h(dict): Cycle values that are not test cycles. 
     
-    xnew: Cycle values obtained after interpolation. 
+    Output: 
+    ==============
+    EQ_detect_1, EQ_detect_2, EQ_detect_3 (dict): Respective dictionaries for each DOD. 
     
     """
     search_key_1 = '0-100' 
@@ -437,19 +476,22 @@ def EQ_cycle_dectection_3(xnew):
     DOD_2 = 0.6 
     DOD_3 = 0.2
     
-    for cell in xnew.keys(): # Perfom EQ_detection on cells that passed interpolation. 
+    for cell in x_dash.keys(): # Perfom EQ_detection on cells that passed interpolation. 
         if search_key_1 in cell: 
-            EQ_detect_1[cell] = xnew[cell]/ DOD_1
+            EQ_detect_1[cell] = x_dash[cell] * (1)
+            EQ_detect_1[cell] = np.cumsum(EQ_detect_1[cell])
 
         elif search_key_2 in cell: 
-            EQ_detect_2[cell] = xnew[cell]/ DOD_2
+            EQ_detect_2[cell] = x_dash[cell] * (0.6)
+            EQ_detect_2[cell] = np.cumsum(EQ_detect_2[cell])
             
         elif search_key_3 in cell: 
-            EQ_detect_3[cell] = xnew[cell]/ DOD_3
+            EQ_detect_3[cell] = x_dash[cell] * (0.2)
+            EQ_detect_3[cell] = np.cumsum(EQ_detect_3[cell]) # not very sure about this method. 
         
     return EQ_detect_1, EQ_detect_2, EQ_detect_3 
             
-   
+  
 
 def EFC_detection_distance(divided_len_dict, max_dev): 
 
@@ -458,13 +500,13 @@ def EFC_detection_distance(divided_len_dict, max_dev):
     
     Args: 
     ====================
-    max_dev: max_deviation to be considered
-    divided_len_dict (dict): dictionary which contains the len of each cycle of a cell / len of a full cycle of 0-100 cell
+    max_dev: max_deviation to be considered. 
+    divided_len_dict (dict): dictionary which contains the len of each cycle of a cell / len of a full cycle of 0-100 cell. 
     
     Output:
     ==================== 
-    outlier: list of outlier values
-    outlier_index: index of the outlier values
+    outlier: list of outlier values. 
+    outlier_index: index of the outlier values. 
 
     """
     mean = {}
@@ -514,7 +556,6 @@ def EFC_detection_quantile(divided_dict, quantile_val = 0.7):
         
 
 
-
 def plot_eqf_cycles(full_cycles_LFP, full_cycles_NMC, full_cycles_NCA, outliers_LFP, outliers_NMC, outliers_NCA): 
     
     """
@@ -551,3 +592,7 @@ def plot_eqf_cycles(full_cycles_LFP, full_cycles_NMC, full_cycles_NCA, outliers_
         plt.xlabel('Cycles')
         plt.ylabel('len of Cycle/len of a full cycle of LFP')
         plt.show()
+        
+        
+
+
