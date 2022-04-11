@@ -1518,12 +1518,9 @@ def replace_keys(dct:dict):
     """
     
     set2 = list(map(lambda x: x.replace('./Data/','').replace('_timeseries.csv',''), dct.keys()))
-
     df_temp = dct.copy()
-
     for key, n_key in zip(df_temp.keys(), set2):
         dct[n_key] = dct.pop(key)
-
     #print(dct.keys()) Sanity check 
     
     return dct 
