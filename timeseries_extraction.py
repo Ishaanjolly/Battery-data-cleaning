@@ -5,7 +5,6 @@ Goal of this file is to clean the time series csv's and convert to pickle for us
 Penulimate version created on 21 Jan 2022
 
 @author: Ishaan
-# -*- coding: utf-8 -*-
 
 """
 print("Program starts executing")

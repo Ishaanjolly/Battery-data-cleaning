@@ -8,15 +8,7 @@ This is a general script used for plotting, clustering and general data manageme
 
 """
 
-# -*- coding: utf-8 -*-
-"""
-Created on 2 Jan 2022 
 
-This is a general script used for plotting, clustering and general data management. 
-
-@author: Ishaan Jolly
-
-"""
 
 # General libraries
 import numpy as np
