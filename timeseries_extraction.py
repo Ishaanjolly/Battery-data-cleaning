@@ -5,7 +5,6 @@ Goal of this file is to clean the time series csv's and convert to pickle for us
 Penulimate version created on 21 Jan 2022
 
 @author: Ishaan
-
 """
 print("Program starts executing")
 
@@ -20,8 +19,8 @@ import numpy as np
 import pickle 
 from datetime import datetime
 from itertools import chain, repeat
-from new_utlils import new_utils_tests as tests 
-from new_utlils import new_utils_gen_helper as helper
+from new_utils import new_utils_tests as tests 
+from new_utils import new_utils_gen_helper as helper
 
 
 ## Data cleaning files:
@@ -211,4 +210,4 @@ cells  = ['NCA_35C_0-100_0.5-1C_d','NCA_35C_0-100_0.5-2C_a','NMC_25C_20-80_0.5-0
 'NMC_25C_0-100_0.5-0.5C_a','LFP_15C_0-100_0.5-1C_a','NMC_35C_0-100_0.5-1C_b','LFP_25C_20-80_0.5-0.5C_d','LFP_25C_0-100_0.5-1C_c',
 'NCA_25C_0-100_0.5-0.5C_a','NCA_25C_0-100_0.5-1C_b','NCA_15C_0-100_0.5-2C_b','NMC_25C_40-60_0.5-0.5C_a']
                 
-"""    
+"""  

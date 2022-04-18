@@ -47,11 +47,11 @@ def EQ_cycles_detection_1(padded_dict, cells, interpld_data, verbose = False):
         if search_key_1 in cell: 
             list_cells_temp.append(cell)
     for cell in list_cells_temp: 
-        if cell.startswith('./Data/LFP'): 
+        if cell.startswith('LFP'): 
             concerned_LFP.append(cell)
-        if cell.startswith('./Data/NMC'): 
+        if cell.startswith('NMC'): 
             concerned_NMC.append(cell)
-        if cell.startswith('./Data/NCA'): 
+        if cell.startswith('NCA'): 
             concerned_NCA.append(cell)
 
     # Consider the first cells in each of the above lists 
@@ -70,17 +70,17 @@ def EQ_cycles_detection_1(padded_dict, cells, interpld_data, verbose = False):
     full_cycles_NMC = defaultdict(list)
     
     for cell in cells: 
-        if cell.startswith('./Data/LFP'): 
+        if cell.startswith('LFP'): 
             for cycle in interpld_data[cell].keys():
                 # Divide each cycle of cleaned_dict with length of a full cycle 
                 full_cycles_LFP[cell].append(len(interpld_data[cell][cycle]['Current (A)'])/padded_dict[concerned_LFP_1].shape[1])
 
-        elif cell.startswith('./Data/NMC'): 
+        elif cell.startswith('NMC'): 
             for cycle in interpld_data[cell].keys():
                 # Divide each cycle of cleaned_dict with length of a full cycle 
                 full_cycles_NMC[cell].append(len(interpld_data[cell][cycle]['Current (A)'])/padded_dict[concerned_NMC_1].shape[1])
         
-        elif cell.startswith('./Data/NCA'): 
+        elif cell.startswith('NCA'): 
             for cycle in interpld_data[cell].keys():
                 # Divide each cycle of cleaned_dict with length of a full cycle 
                 full_cycles_NCA[cell].append(len(interpld_data[cell][cycle]['Current (A)'])/padded_dict[concerned_NCA_1].shape[1])
@@ -180,11 +180,11 @@ def EQ_cycles_detection_2(padded_dict, cells, unpadded_dict, verbose = False):
         if search_key_1 in cell: 
             list_cells_temp.append(cell)
     for cell in list_cells_temp: 
-        if cell.startswith('./Data/LFP'): 
+        if cell.startswith('LFP'): 
             concerned_LFP.append(cell)
-        if cell.startswith('./Data/NMC'): 
+        if cell.startswith('NMC'): 
             concerned_NMC.append(cell)
-        if cell.startswith('./Data/NCA'): 
+        if cell.startswith('NCA'): 
             concerned_NCA.append(cell)
 
     # Consider the first cells in each of the above lists 
@@ -203,19 +203,19 @@ def EQ_cycles_detection_2(padded_dict, cells, unpadded_dict, verbose = False):
     full_cycles_NMC = defaultdict(list)
     
     for cell in cells: 
-        if cell.startswith('./Data/LFP'): 
+        if cell.startswith('LFP'): 
             # Divide each series within unpadded dict with length of a full cycle of LFC cell
             series_lengths_LFP[cell] = {len(series)/padded_dict[concerned_LFP_1].shape[1] for series in unpadded_dict[cell]}
             for series in series_lengths_LFP[cell]: 
                 full_cycles_LFP[cell].append(series)
 
-        elif cell.startswith('./Data/NMC'): 
+        elif cell.startswith('NMC'): 
             # Divide each series within unpadded dict with length of a full cycle of NMC cell
             series_lengths_NMC[cell] = {len(series)/ padded_dict[concerned_NMC_1].shape[1] for series in unpadded_dict[cell]}
             for series in series_lengths_NMC[cell]: 
                 full_cycles_NMC[cell].append(series)
         
-        elif cell.startswith('./Data/NCA'): 
+        elif cell.startswith('NCA'): 
             # Divide each series within unpadded dict with length of a full cycle of NCA cell
             series_lengths_NCA[cell] = {len(series)/padded_dict[concerned_NCA_1].shape[1] for series in unpadded_dict[cell]}
             for series in series_lengths_NCA[cell]:
@@ -302,11 +302,11 @@ def EQ_cycles_detection_3(padded_dict, cells, unpadded_dict, verbose = False):
             list_cells.append(cell)
     
     for cell in list_cells: 
-        if cell.startswith('./Data/LFP'): 
+        if cell.startswith('LFP'): 
             concerned_LFP.append(cell)
-        elif cell.startswith('./Data/NMC'): 
+        elif cell.startswith('NMC'): 
             concerned_NMC.append(cell)
-        elif cell.startswith('./Data/NCA'): 
+        elif cell.startswith('NCA'): 
             concerned_NCA.append(cell)
     
     for cell in concerned_LFP:
@@ -362,7 +362,7 @@ def EQ_cycles_detection_3(padded_dict, cells, unpadded_dict, verbose = False):
     full_cycles_NMC = defaultdict(list)
     
     for cell in cells: 
-        if cell.startswith('./Data/LFP'): 
+        if cell.startswith('LFP'): 
             if search_key_temp1 in cell: 
                 # Take the first cell of each list
                 series_lengths_LFP_1[cell] = {len(series)/padded_dict[concerned_LFP_1[0]].shape[1] for series in unpadded_dict[cell]}
@@ -379,7 +379,7 @@ def EQ_cycles_detection_3(padded_dict, cells, unpadded_dict, verbose = False):
                 full_cycles_LFP[cell].append(series)
         
         
-        if cell.startswith('./Data/NMC'): 
+        if cell.startswith('NMC'): 
             if search_key_temp1 in cell: 
                 series_lengths_NMC_1[cell] = {len(series)/padded_dict[concerned_NMC_1[0]].shape[1] for series in unpadded_dict[cell]}
             elif search_key_temp2 in cell: 
@@ -393,7 +393,7 @@ def EQ_cycles_detection_3(padded_dict, cells, unpadded_dict, verbose = False):
             for series in series_lengths_NMC[cell]: 
                 full_cycles_NMC[cell].append(series)
         
-        if cell.startswith('./Data/NCA'): 
+        if cell.startswith('NCA'): 
             if search_key_temp1 in cell: 
                 series_lengths_NCA_1[cell] = {len(series)/padded_dict[concerned_NCA_1[0]].shape[1] for series in unpadded_dict[cell]}
             elif search_key_temp2 in cell: 
@@ -543,13 +543,13 @@ def EFC_detection_quantile(divided_dict, quantile_val = 0.7):
     outliers_NCA = {}
     for cell in divided_dict.keys(): 
         
-        if cell.startswith('./Data/LFP'): 
+        if cell.startswith('LFP'): 
             outliers_LFP[cell] = np.where(divided_dict[cell] > np.quantile(divided_dict[cell],quantile_val), divided_dict[cell], np.nan)
         
-        if cell.startswith('./Data/NMC'): 
+        if cell.startswith('NMC'): 
             outliers_NMC[cell] = np.where(divided_dict[cell] > np.quantile(divided_dict[cell],quantile_val), divided_dict[cell], np.nan)
         
-        if cell.startswith('./Data/NCA'): 
+        if cell.startswith('NCA'): 
             outliers_NCA[cell] = np.where(divided_dict[cell] > np.quantile(divided_dict[cell],quantile_val), divided_dict[cell], np.nan)
         
     return outliers_LFP, outliers_NMC, outliers_NCA

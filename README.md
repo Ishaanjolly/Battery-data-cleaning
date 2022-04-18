@@ -12,52 +12,36 @@ When tested for the state of health, each battery is tested with repeated charge
 The project was supervised by Dr Gonçalo Dos Reis [G.dosReis@ed.ac.uk] and Calum Strange [C.Strange-1@sms.ed.ac.uk] at the University of Edinburgh. 
 
  ## The repository contains following files: 
- 
- `cycle_extraction.py`: Cycle data is cleaned and converted to a pickle file for later usage in our predictions and storage. 
+
   
  `timeseries_extraction.py`: Time series data is cleaned and converted to a pickle file for later usage in our predictions and storage. 
+
  
- `Data cleaning.ipynb`: Python notebook with the implementation of the functions in  `new_utils`
- 
- Modules:
+ Modules definitions:
  
  `new_utils`: A new utility function made for purpose of data cleaning and time series clustering. 
 
  The module contains following files:  
   
- `new_utils_gen_helper.py`: This file contains several functions, mostly responsible for streamlining the data cleaning process and also the time series clustering.
+ `new_utils_gen_helper.py`: Contains several functions, mostly responsible for streamlining the data cleaning process and also the time series clustering.
  
- `new_utits_interpolation.py`: This file contains the interpolation function, which we use to regularise the time series, and filling in the missing values through interpolation. 
+ `new_utils_interpolation.py`: Contains the interpolation function, which we use to regularise the time series, and filling in the missing values through interpolation. 
 
- `new_utls_full_cycles.py`: This file contains the code to find the full cycles.
+ `new_utls_full_cycles.py`: Contains the code to detect full cycles through various algorithms exploiting the lenght and temperatures of cycles 
+
+ `new_utlis_report.py` : Contains code for making the report. The functions included within this are exclusive for visualisation purposes only.
  
+
+ An `examples` folder containing various implementation of functions listed in above modules is provided for easing user experience. 
  
- ## Method for running the scripts:
 
 
-**Step 1**: Convert the time series data into pickle file by runing the script `timeseries_extraction.py`. It is important to store the data downloaded from SNL labs in Data folder. 
-
-**Step 2**: Call the interpolation function in `new_utits_interpolation.py` from `Data_cleaning.py` and store the interpolated values in a pickle file 
-
-**Step 3:** Begin the data transformation for time series by running the function `time_series_cluster`. This function is required for easy user interface: it will remove the cycles from cells with no data, as well as do zero padding to have all the series of the same length, and finally it will produce clusters. Due to the large nature of series, it is advised to store these values. 
-
-**Step 4**: Use plot clusters from  `new_utits_interpolation.py` to plot see the differentiated normal cycles and test cycles.  Call `identify_test_cycles` to see the list of test cycles that were identified. 
-
-**Step 5**: Now we move to the capacity values, we select the maximum capacity per cycle. To do this, call `generate_capacity_values` and `test_capacity_no_filter` from the `new_utits_interpolation.py`. 
-
-**Step 6**: Use `plot_test_capacities` to see the test cycles in the capacity curve. 
-
-**Step 7**: Now we interpolate the missing values between the test cycles using `capacity_interpolation`. 
-
-**Step 8**: The end of life of the cells can be evaluated with the function  `EOL_evaluation`. Finally if the plots are required to be generated please use `plot_interpolated_capacity_temp_wise` for temperature wise plots or `plot_eol_batteries` for all batteries. 
 
 ## Full cycles:
 
 A complete cycle is typically defined as when a cell is discharged it from 100% to 0% or charged from 0% to 100%. Therefore, we assume that all cells LFC/NMC/NCA_XXc_0-100_Y-YC_M can be claimed to have been cycled 'fully'. 
 We imagine the length of these 'full cycles' for such cells to be the same. Therefore, to find the complete cycles of other cells, we use the cycle length from one of the cycles of such cells and divide each cycle's measurements to LFC/NMC/NCA_XXc_20-40_Y-YC_M 
 and LFC/NMC/NCA_XXc_40-60_Y-YC_M cells. A complete cycle would have the value closer to the 'one', the whole ratio. Therefore, we concern ourselves with outliers. 
-
-Further description of methods for full cycle identification and the algorithms accordingly are described in `Cleaning.ipynb`
 
 Representations: *XX: Temperature of the cell, Y-YC_M: Charge and discharge.
 

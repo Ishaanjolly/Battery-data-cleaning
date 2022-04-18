@@ -143,7 +143,7 @@ def interpolation_timeseries(data_dict, vars_ = ['I','V', 'Q','C', 'CE','DE' 'CT
 
 ## For testing purposes only
 
-file_1 = open('/Users/ishaanjolly/Desktop/Research - Github/sns_timeseries_20220407.pkl','rb')
-time_series_data = pickle.load(file_1)
+#file_1 = open('/Users/ishaanjolly/Desktop/Research - Github/sns_timeseries_20220407.pkl','rb')
+#time_series_data = pickle.load(file_1)
 
-interpld_data = interpolation_timeseries(time_series_data, vars_ = ['I','V','C','ICT'], time_freq = 20, thershold = 100, store = ['yes'])
+#interpld_data = interpolation_timeseries(time_series_data, vars_ = ['I','V','C','ICT'], time_freq = 20, thershold = 100, store = ['yes'])
