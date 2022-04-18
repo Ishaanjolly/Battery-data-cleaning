@@ -12,32 +12,29 @@ When tested for the state of health, each battery is tested with repeated charge
 
 ## Supervision 
 
-The project was supervised by Dr Gonçalo Dos Reis [G.dosReis@ed.ac.uk] and Calum Strange [C.Strange-1@sms.ed.ac.uk] at the University of Edinburgh. 
+The project was supervised by Dr Gonçalo dos Reis [G.dosReis@ed.ac.uk] and Calum Strange [C.Strange-1@sms.ed.ac.uk] at the University of Edinburgh. 
 
- ## The repository contains following files: 
+## The repository contains following files: 
 
   
  `timeseries_extraction.py`: Time series data is cleaned and converted to a pickle file for later usage in our predictions and storage. 
 
- 
- Modules definitions:
- 
- `new_utils`: A new utility function made for purpose of data cleaning and time series clustering. 
 
- The module contains following files:  
+ The `new_utils` module contains following files:  
   
  `new_utils_gen_helper.py`: Contains several functions, mostly responsible for streamlining the data cleaning process and also the time series clustering.
  
  `new_utils_interpolation.py`: Contains the interpolation function, which we use to regularise the time series, and filling in the missing values through interpolation. 
 
- `new_utls_full_cycles.py`: Contains the code to detect full cycles through various algorithms exploiting the lenght and temperatures of cycles 
+ `new_utls_full_cycles.py`: Contains the code to detect full cycles through various algorithms exploiting the length and charge of cells.
 
  `new_utlis_report.py` : Contains code for making the report. The functions included within this are exclusive for visualisation purposes only.
  
+ `new_utils_tests.py`: Facilitates testing of data to ensure the data is correctly loaded for examination and analysis. 
 
  An `examples` folder containing various implementation of functions listed in above modules is provided for easing user experience. 
 
-## Installation:
+ ## Installation:
 
 Please clone the repository, and run `pip install requirements.txt` to install all dependencies. 
 
