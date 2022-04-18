@@ -37,6 +37,11 @@ The project was supervised by Dr Gonçalo Dos Reis [G.dosReis@ed.ac.uk] and Calu
 
  An `examples` folder containing various implementation of functions listed in above modules is provided for easing user experience. 
 
+## Installation:
+
+Please clone the repository, and run `pip install requirements.txt` to install all dependencies. 
+
+
 ## Full cycles:
 
 A complete cycle is typically defined as when a cell is discharged it from 100% to 0% or charged from 0% to 100%. Therefore, we assume that all cells LFC/NMC/NCA_XXc_0-100_Y-YC_M can be claimed to have been cycled 'fully'. 
