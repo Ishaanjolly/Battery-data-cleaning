@@ -1,5 +1,5 @@
 [![Code Grade](https://api.codiga.io/project/32843/status/svg)](https://app.codiga.io/project/32843/dashboard)
-[![Python version](https://img.shields.io/github/pipenv/locked/python-version/Ishaanjolly/Battery-data-cleaningBattery-data-cleaning)](https://github.com/Ishaanjolly/Battery-data-cleaning)
+[![Python version](https://img.shields.io/github/pipenv/locked/python-version/Ishaanjolly/Battery-data-cleaningBattery-data-cleaning)]
 
 In this repository, we utilise the data from Sandia National Laboratories (SNL) at https://www.batteryarchive.org/list.html?time=0001. The script for downloading the data can be found at https://github.com/battery-lcf/batteryarchive. 
 
