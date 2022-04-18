@@ -1,5 +1,5 @@
 [![Code Grade](https://api.codiga.io/project/32843/status/svg)](https://app.codiga.io/project/32843/dashboard)
-
+[![Python version](https://badgen.net/gitlab/release/NickBusey/HomelabOS/)]https://img.shields.io/github/pipenv/locked/python-version/Ishaanjolly/Battery-data-cleaningBattery-data-cleaning)(https://github.com/Ishaanjolly/Battery-data-cleaning)
 
 # Battery data cleaning
 
