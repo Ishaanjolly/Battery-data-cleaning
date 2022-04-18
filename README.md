@@ -1,3 +1,6 @@
+[![Code Grade](https://api.codiga.io/project/32843/status/svg)](https://app.codiga.io/project/32843/dashboard)
+
+
 # Battery data cleaning
 
 In this repository, we utilise the data from Sandia National Laboratories (SNL) at https://www.batteryarchive.org/list.html?time=0001. The script for downloading the data can be found at https://github.com/battery-lcf/batteryarchive. 
@@ -33,9 +36,6 @@ The project was supervised by Dr Gonçalo Dos Reis [G.dosReis@ed.ac.uk] and Calu
  
 
  An `examples` folder containing various implementation of functions listed in above modules is provided for easing user experience. 
- 
-
-
 
 ## Full cycles:
 
