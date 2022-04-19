@@ -1,6 +1,6 @@
 [![Code Grade](https://api.codiga.io/project/32843/status/svg)](https://app.codiga.io/project/32843/dashboard)
 
-## Data 
+##  Data 
 
 In this repository, we largely focus on the data derived from [Battery Archive](https://www.batteryarchive.org). It's curates data from various papers. For our project we largely focus on the data from Sandia National Laboratories (SNL). However, the package now contains the functionality to deal with any data from Battery Archive. 
 However, please note that post the data download from Battery Archive, it is important to store the data by respective groups to which they belong in your directory. For intance:
