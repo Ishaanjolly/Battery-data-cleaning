@@ -1,6 +1,11 @@
 [![Code Grade](https://api.codiga.io/project/32843/status/svg)](https://app.codiga.io/project/32843/dashboard)
 
-In this repository, we utilise the data from Sandia National Laboratories (SNL) at https://www.batteryarchive.org/list.html?time=0001. The script for downloading the data can be found at https://github.com/battery-lcf/batteryarchive. 
+## Data 
+
+In this repository, we largely focus on the data derived from [Battery Archive](https://www.batteryarchive.org). It's curates data from various papers. For our project we largely focus on the data from Sandia National Laboratories (SNL). However, the package now contains the functionality to deal with any data from Battery Archive. 
+However, please note that post the data download from Battery Archive, it is important to store the data by respective groups to which they belong in your directory. For intance:
+`SNL`, `HNEI`, `CALCE`, `OX` etc. directories 
+
 
 ##  Goal of the project 
 
@@ -9,7 +14,7 @@ When tested for the state of health, each battery is tested with repeated charge
 
 ## Supervision 
 
-The project was supervised by Dr Gonçalo dos Reis [G.dosReis@ed.ac.uk] and Calum Strange [C.Strange-1@sms.ed.ac.uk] at the University of Edinburgh. 
+The project was kindly supervised by Dr Gonçalo dos Reis [G.dosReis@ed.ac.uk] and Calum Strange [C.Strange-1@sms.ed.ac.uk] at the University of Edinburgh. 
 
 ## The repository contains following files: 
 
@@ -36,18 +41,19 @@ The project was supervised by Dr Gonçalo dos Reis [G.dosReis@ed.ac.uk] and Calu
 Please clone the repository, and run `pip install requirements.txt` to install all dependencies. 
 
 
-## Full cycles:
+## Full cycles (exclusive to SNL):
 
-A complete cycle is typically defined as when a cell is discharged it from 100% to 0% or charged from 0% to 100%. Therefore, we assume that all cells LFC/NMC/NCA_XXc_0-100_Y-YC_M can be claimed to have been cycled 'fully'. 
-We imagine the length of these 'full cycles' for such cells to be the same. Therefore, to find the complete cycles of other cells, we use the cycle length from one of the cycles of such cells and divide each cycle's measurements to LFC/NMC/NCA_XXc_20-40_Y-YC_M 
-and LFC/NMC/NCA_XXc_40-60_Y-YC_M cells. A complete cycle would have the value closer to the 'one', the whole ratio. Therefore, we concern ourselves with outliers. 
+A complete cycle is typically defined as when a cell is discharged it from 100% to 0% or charged from 0% to 100%. We can assume that all cells LFC/NMC/NCA_XXc_0-100_Y-YC_M can be claimed to have been cycled 'fully'. 
+We imagine the length of these 'full cycles' for such cells to be the same. Therefore, to find the complete cycles of other cells, we use the cycle length from one of the cycles of a cell charged from 0% to 100% and compares its cycle length to that of  LFC/NMC/NCA_XXc_20-80_Y-YC_M 
+and LFC/NMC/NCA_XXc_40-60_Y-YC_M cells. A complete cycle would have the value closer to the 'one', the whole ratio. Therefore, we concern ourselves with detecting such whole ratios to find full cycles. 
 
 Representations: *XX: Temperature of the cell, Y-YC_M: Charge and discharge.
+
 
 ## Further questions on the code:
 
 For any further questions on the code, please feel free to contact Ishaan Jolly [ijolly1997@gmail.com]. 
-(Cheers)
+
 
 
 
