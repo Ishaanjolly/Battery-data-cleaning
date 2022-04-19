@@ -107,8 +107,6 @@ def remove_testcycles(xnew, x):
     for cell in xnew.keys(): 
         x_dash[cell] = set(xnew[cell]) - set(x[cell]) # Fastest way. 
         x_dash[cell] = np.array(list(x_dash[cell]))
-        
-
     return x_dash
 
 

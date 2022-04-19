@@ -16,7 +16,7 @@ from scipy.integrate import cumtrapz as cumtrapz
 from datetime import datetime
 
 
-def interpolation_timeseries(data_dict, vars_ = ['I','V', 'Q','C', 'CE','DE' 'CT','ICT'], time_freq = 20, thershold = 100, store = ['yes', 'no']):
+def interpolation_timeseries(data_dict, group_name:str, vars_ = ['I','V', 'Q','C', 'CE','DE' 'CT','ICT'], time_freq = 20, thershold = 100, store = ['yes', 'no']):
     ## Initialise the lists
     cycles_imputed = 0
     cycles_removed = 0
@@ -127,7 +127,7 @@ def interpolation_timeseries(data_dict, vars_ = ['I','V', 'Q','C', 'CE','DE' 'CT
     if 'yes' in store: 
         print("Pickle execution starts")
         date_id = (datetime.today()).strftime('%Y%m%d')
-        file_name = f'sns_timeseries_interpolated_{date_id}.pkl'
+        file_name = f'{group_name}_timeseries_interpolated_{date_id}.pkl'
 
         with open(file_name, 'wb') as file:  
             pickle.dump(interpld_data, file)      

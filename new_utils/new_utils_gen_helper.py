@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 Created on 2 Jan 2022 
 
@@ -7,6 +6,7 @@ This is a general script used for plotting, clustering and general data manageme
 @author: Ishaan Jolly
 
 """
+
 # General libraries
 import numpy as np
 import pandas as pd
@@ -17,6 +17,8 @@ warnings.filterwarnings("ignore")
 import seaborn as sns
 from itertools import chain
 import pickle 
+import time
+import re 
 
 #ts learn libraries
 from tslearn.utils import to_time_series_dataset
@@ -56,6 +58,7 @@ def plot_eol_batteries(y, y_NCA, x_NCA, y_LFP, x_LFP, y_NMC, x_NMC):
     x_LFP_temp = {}
     y_LFP_temp = {}
 
+
     for cell in y.keys() : 
         if cell.startswith('NMC'): 
             try:  # select the values above 0.8 only. This ensures that the cells have reached alteast 80% capacity 
@@ -80,6 +83,7 @@ def plot_eol_batteries(y, y_NCA, x_NCA, y_LFP, x_LFP, y_NMC, x_NMC):
                 pass
             plt.xlabel("Cycles")
             plt.ylabel("% Initial Capacity")
+            
     plt.show()
 
 
@@ -233,6 +237,7 @@ def EOL_evaluation(xnew, ynew):
     NOM_NMC = 3
     NOM_LFP = 1.1
     NOM_NCA = 3.2
+
 
     test_NMC_interpolated = {}
     test_LFP_interpolated = {}
@@ -958,7 +963,7 @@ def time_series_cluster(interpld_data, cells, threshold_val = 900, split = None,
     store(bool): None: it will not store the predicted labels 
 
     """
-
+    start_time = time.perf_counter ()
     # Step 1: clean the interpolated data // find a way to change the variable here for easier use later
     interpld_data_cleaned = remove_outliers(interpld_data, cells, thershold = threshold_val, vars_ = ['I'] )
 
@@ -999,16 +1004,18 @@ def time_series_cluster(interpld_data, cells, threshold_val = 900, split = None,
         y_pred_2 = time_series_kmeans(train_y, cells, all_ = ['Y'], cluster_value = 2, job_val =None) # 40% of the training data 
         # Merge predicted values 
         y_pred = {key:np.hstack([y_pred_1[key],y_pred_2[key]]) for key in y_pred_1.keys()} # Stack both y_pred1 and y_pred2 on top of each other. 
-
-        if store  == -1: 
-            return y_pred 
         
-        elif store == 1: 
+    end_time = time.perf_counter()
+    print(f"Time elapsed: {end_time - start_time}")
+        
+    if store  == -1: 
+        return y_pred
+        
+    elif store == 1: 
+        with open('labels', 'wb') as file:
+            pickle.dump(y_pred_1, file) 
 
-             with open('labels', 'wb') as file:
-                pickle.dump(y_pred_1, file) 
-
-                print("Storing of predictions done")
+            print("Storing of predictions done")
 
 
 def time_series_scaler(data_dict, cells = None, all_ = ['Y', 'N']): 
@@ -1062,14 +1069,14 @@ def time_series_kmeans(data_dict, cells, all_ = ['Y', 'N'], cluster_value = 2, j
     if 'Y' in all_: 
         for cell in cells: 
             print(f"{cell}'s clustering begins")
-            km[cell] = TimeSeriesKMeans(n_clusters = cluster_value, verbose = True, metric = 'dtw', n_jobs = job_val)
+            km[cell] = TimeSeriesKMeans(n_clusters = cluster_value, verbose = True, metric = 'dtw', n_jobs = job_val, random_state=1234)
             y_pred[cell] = km[cell].fit_predict(data_dict[cell])
             print(f"{cell} has been clustered")
 
     if 'N' in all_: 
         for cell in data_dict.keys(): 
             print(f"{cell}'s clustering begins")
-            km[cell] = TimeSeriesKMeans(n_clusters = cluster_value, verbose = True, metric = 'dtw', n_jobs = job_val)
+            km[cell] = TimeSeriesKMeans(n_clusters = cluster_value, verbose = True, metric = 'dtw', n_jobs = job_val, random_state=1234)
             y_pred[cell] = km[cell].fit_predict(data_dict[cell])
             print(f"{cell} has been clustered")
 
@@ -1412,7 +1419,7 @@ def transform_extend_data_contigency(data_dict, cells, vars_ = ['I', 'V' , 'Q', 
                     print(f'{cell} and {cycle} processed till now')
 
                 if 'V' in vars_: 
-                    temp_list_voltage[cell].append(data_dict[cell][cycle]['Voltage (V)'])
+                    temp_list_voltage[cell].append(data_dict[cell][cycle]['Voltage (V) '])
                     data_voltage[cell] = to_time_series_dataset(temp_list_voltage[cell][:max_cycles])
                     data_voltage[cell] = np.nan_to_num(data_voltage[cell])
                     print(f'{cell} and {cycle} processed till now')
@@ -1680,7 +1687,7 @@ def Kmeans_clustering(data_dict, cells, cluster_val =2, mx_iter = 5000):
     labels = {}
 
     for cell in cells:
-        k_clusters[cell] = KMeans(n_clusters = cluster_val, max_iter = mx_iter)
+        k_clusters[cell] = KMeans(n_clusters = cluster_val, max_iter = mx_iter, random_state=1234)
         labels[cell] = k_clusters[cell].fit_predict(data_dict[cell])
 
     return labels
@@ -1704,10 +1711,53 @@ def replace_keys(dct:dict):
     """
     set2 = list(map(lambda x: x.replace('./Data/','').replace('_timeseries.csv',''), dct.keys()))
     df_temp = dct.copy()
-
+    
     for key, n_key in zip(df_temp.keys(), set2):
         dct[n_key] = dct.pop(key)
 
     #print(dct.keys()) Sanity check 
     
     return dct 
+
+
+def change_value(dict): 
+
+    result = {}
+    for key in dict.keys():
+        result[key] = re.sub(r'_timeseries.csv','',key)
+    return result
+
+def change_values_again(dict): 
+    result = {}
+    for key in dict.values(): 
+        if key.startswith('./SNL'): 
+            if 'LFP' in key: 
+                result[key] = re.sub(r'^.*?_LFP','LFP',key)
+            if 'NCA' in key: 
+                result[key] = re.sub(r'^.*?_NCA','NCA',key)
+            if 'NMC' in key: 
+                result[key] = re.sub(r'^.*?_NMC','NMC',key)                
+        if key.startswith('./OX'): 
+            result[key] = re.sub(r'^.*?_LCO','LCO',key)
+        elif key.startswith('./UL'): 
+            result[key] = re.sub(r'^.*?_NCA','NCA',key)
+        elif key.startswith('./CALCE'): 
+            result[key] = re.sub(r'^.*?_LCO','LCO', key)
+        elif key.startswith('./HNEI'): 
+            result[key] = re.sub(r'^.*?_NMC_LCO','NMC_LCO', key)
+    
+    return result 
+
+def subsitute_keys(dct:dict): 
+    
+    df_temp = dct.copy()
+    
+    results = change_value(dct)
+    results_new = change_values_again(results)
+    
+    for key, n_key in zip(df_temp.keys(), results_new.values()):
+        dct[n_key] = dct.pop(key)
+    
+    print(dct.keys()) #Sanity check 
+    
+    return dct
