@@ -2,7 +2,7 @@
 
 ##  Data 
 
-In this repository, we focus on the data derived from [Battery Archive](https://www.batteryarchive.org). It's curates data from various papers. For our project we largely focus on the data from Sandia National Laboratories (SNL). However, the package now contains the functionality to deal with any data from Battery Archive. However, please note that post downloading the data from Battery Archive, it is important to store the data by respective groups to their specific directories seperately. For instance: `SNL`, `HNEI`, `CALCE`, `OX` etc. 
+In this repository, we focus on the data derived from [Battery Archive](https://www.batteryarchive.org). It's curates data from various papers. For our project we largely focus on the data from Sandia National Laboratories (SNL). However, the package now contains the functionality to deal with any data from Battery Archive. Please note that post downloading the data from Battery Archive, it is important to store the data by respective groups to their specific directories seperately. For instance: `SNL`, `HNEI`, `CALCE`, `OX` etc. 
 
 
 ##  Goal of the project 
