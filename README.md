@@ -2,9 +2,7 @@
 
 ##  Data 
 
-In this repository, we largely focus on the data derived from [Battery Archive](https://www.batteryarchive.org). It's curates data from various papers. For our project we largely focus on the data from Sandia National Laboratories (SNL). However, the package now contains the functionality to deal with any data from Battery Archive. 
-However, please note that post the data download from Battery Archive, it is important to store the data by respective groups to their specific directories seperately. For intance:
-`SNL`, `HNEI`, `CALCE`, `OX` etc. directories 
+In this repository, we focus on the data derived from [Battery Archive](https://www.batteryarchive.org). It's curates data from various papers. For our project we largely focus on the data from Sandia National Laboratories (SNL). However, the package now contains the functionality to deal with any data from Battery Archive. However, please note that post downloading the data from Battery Archive, it is important to store the data by respective groups to their specific directories seperately. For instance: `SNL`, `HNEI`, `CALCE`, `OX` etc. 
 
 
 ##  Goal of the project 
@@ -24,15 +22,15 @@ The project was kindly supervised by Dr Gonçalo dos Reis [G.dosReis@ed.ac.uk] a
 
  The `new_utils` module contains following files:  
   
- `new_utils_gen_helper.py`: Contains several functions, mostly responsible for streamlining the data cleaning process and also the time series clustering.
+ - `new_utils_gen_helper.py`: Contains several functions, mostly responsible for streamlining the data cleaning process and also the time series clustering.
  
- `new_utils_interpolation.py`: Contains the interpolation function, which we use to regularise the time series, and filling in the missing values through interpolation. 
+ - `new_utils_interpolation.py`: Contains the interpolation function, which we use to regularise the time series, and filling in the missing values through interpolation. 
 
- `new_utls_full_cycles.py`: Contains the code to detect full cycles through various algorithms exploiting the length and charge of cells.
+ - `new_utls_full_cycles.py`: Contains the code to detect full cycles through various algorithms exploiting the length and charge of cells.
 
- `new_utlis_report.py` : Contains code for making the report. The functions included within this are exclusive for visualisation purposes only.
+ - `new_utlis_report.py` : Contains code for making the report. The functions included within this are exclusive for visualisation purposes only.
  
- `new_utils_tests.py`: Facilitates testing of data to ensure the data is correctly loaded for examination and analysis. 
+ - `new_utils_tests.py`: Facilitates testing of data to ensure the data is correctly loaded for examination and analysis. 
 
  An `examples` folder containing various implementation of functions listed in above modules is provided for easing user experience. 
 
